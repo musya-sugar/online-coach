@@ -1,0 +1,443 @@
+<!doctype html><html lang="ja"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>MUSYA ONLINE COACH</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: 濃紺の地に白の太い見出しと、やわらかい金の細い線。説明は少なく、短い言葉と余白で見せる。ブランドの見え方を固定するため濃色1テーマ */
+:root{
+  color-scheme:dark;
+  --bg:#05172B;
+  --bg-2:#0A223D;
+  --panel:#0E2B4B;
+  --navy:#072D51;
+  --line:rgba(255,255,255,.12);
+  --white:#FFFFFF;
+  --text:#E9EEF4;
+  --muted:#A3B3C6;
+  --gold:#E6C784;
+  --gold-hover:#F0D7A2;
+  --on-gold:#0A1E33;
+  --f-jp:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --f-latin:"Montserrat","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+.sp{display:none}
+@media (max-width:520px){.sp{display:inline}}
+.p{display:inline-block}
+p,h1,h2,h3,li,summary{word-break:auto-phrase}
+body{background:var(--bg);color:var(--text);font-family:var(--f-jp);font-weight:400;font-size:16px;line-height:1.9;letter-spacing:.03em;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin-inline:auto;padding-inline:24px}
+.narrow{max-width:760px}
+h1,h2,h3{font-family:var(--f-jp);font-weight:700;text-wrap:balance;margin:0;line-height:1.5;letter-spacing:.04em;color:var(--white)}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+
+.draft{background:var(--bg-2);color:var(--muted);font-size:12px;text-align:center;padding:6px 16px;line-height:1.6;border-bottom:1px solid var(--line)}
+
+/* ヘッダー */
+.top{background:var(--white);border-bottom:1px solid #DCE2EA;position:sticky;top:env(safe-area-inset-top,0px);z-index:10}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px}
+.top img{height:34px;width:auto;display:block}
+
+/* ボタン */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--gold);color:var(--on-gold);text-decoration:none;font-family:var(--f-jp);font-weight:700;border-radius:999px;padding:17px 40px;font-size:16px;letter-spacing:.06em;line-height:1.4;transition:background .15s ease}
+.btn:hover{background:var(--gold-hover)}
+.slots{margin-top:14px;font-size:13.5px;color:var(--muted)}
+.slots b{color:var(--gold);font-weight:700}
+.final .slots{color:#56657A}
+.final .slots b{color:var(--navy)}
+.btn-main{gap:18px;padding:12px 14px 12px 30px;border-radius:12px;box-shadow:0 10px 28px -12px rgba(230,199,132,.55);text-align:left}
+.btn-main .btn-txt{display:flex;flex-direction:column;font-size:18px;line-height:1.35}
+.btn-main .btn-txt small{font-size:11.5px;font-weight:500;letter-spacing:.06em;opacity:.8;margin-bottom:2px}
+.btn-main .btn-ic{flex:none;width:42px;height:42px;border-radius:50%;background:var(--on-gold);color:var(--gold);display:grid;place-items:center;transition:transform .15s ease}
+.btn-main .btn-ic svg{width:16px;height:16px}
+.btn-main:hover .btn-ic{transform:translateX(3px)}
+.final .btn-main{box-shadow:0 10px 28px -12px rgba(7,45,81,.5)}
+.final .btn-main .btn-ic{background:var(--gold);color:var(--navy)}
+.btn .arrow{width:16px;height:16px;flex:none}
+.btn.sm{padding:9px 20px;font-size:13px;font-weight:500}
+.top .btn.sm{background:var(--navy);color:var(--white)}
+.top .btn.sm{white-space:nowrap;flex:none}
+.hero h1 span{white-space:nowrap}
+.btn-main .btn-txt>*{white-space:nowrap}
+@media (max-width:520px){.pc{display:none}.wordmark{font-size:13px;letter-spacing:.1em}.btn-main .btn-txt{font-size:16.5px}}
+.top .btn.sm:hover{background:var(--bg)}
+
+/* ファーストビュー */
+.hero{position:relative;overflow:hidden;background:var(--bg)}
+.hero .slash{position:absolute;inset:0;pointer-events:none}
+.hero .slash i{position:absolute;top:-20%;height:140%;transform:skewX(-24deg);display:block}
+.hero .slash i:nth-child(1){right:-8%;width:42%;background:linear-gradient(180deg,var(--navy),var(--bg-2))}
+.hero .slash i:nth-child(2),.hero .slash i:nth-child(3){display:none}
+.hero .slash i:nth-child(4){right:4%;width:14%;background:rgba(255,255,255,.035)}
+.hero .kendoka{position:absolute;right:-7%;bottom:0;height:96%;width:auto;max-width:none;pointer-events:none;filter:drop-shadow(0 30px 60px rgba(0,0,0,.45))}
+.hero::before{content:"";position:absolute;right:4%;top:12%;width:46%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(230,199,132,.16),rgba(230,199,132,0) 62%);pointer-events:none}
+.hero .wrap{position:relative;padding-block:120px 128px}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 28px}
+.chips span{font-weight:700;font-size:14px;letter-spacing:.08em;color:var(--gold);border:1px solid rgba(230,199,132,.55);border-radius:999px;padding:4px 14px;line-height:1.5}
+.chips i{font-style:normal;color:var(--muted);font-size:14px}
+.final .origin{margin-top:18px;font-size:14px;color:#56657A;letter-spacing:.06em}
+.eyebrow{font-family:var(--f-latin);font-weight:600;font-size:12px;color:var(--gold);letter-spacing:.34em;margin-bottom:28px}
+.hero h1{font-weight:900;font-size:clamp(34px,6.2vw,68px);line-height:1.3;letter-spacing:.06em}
+.hero h1 span{color:var(--gold)}
+.hero-sub{margin-top:28px;font-weight:700;font-size:clamp(20px,2.6vw,26px);line-height:1.45;letter-spacing:.08em;color:var(--white)}
+.statement h2{color:var(--navy);font-size:clamp(26px,3.8vw,38px);margin-bottom:44px}
+.hero .lead{margin-top:30px;font-size:18px;color:var(--text);font-weight:500}
+.hero .lead small{display:block;margin-top:6px;font-size:14px;color:var(--muted);font-weight:400}
+.hero .cta{margin-top:48px}
+
+/* 想い */
+.statement{background:var(--white);color:#16293F}
+.poem{font-weight:500;font-size:17.5px;line-height:2.3;display:grid;gap:30px;color:#22364D}
+.poem .close{font-weight:900;font-size:21px;line-height:1.5;color:var(--navy)}
+.statement .sign{display:block;width:min(260px,64%);height:auto;margin-top:40px}
+
+/* 世界中どこからでも */
+.world{background:var(--navy)}
+.world .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.world h2 span{color:var(--gold)}
+.world .body{margin-top:24px;display:grid;gap:16px;color:var(--muted)}
+.world .body strong{color:var(--white)}
+.globe{justify-self:center;width:min(300px,80%);aspect-ratio:1;max-width:100%}
+.globe circle,.globe ellipse,.globe line{fill:none;stroke:var(--gold);stroke-width:1.4}
+.globe .soft{stroke:rgba(230,199,132,.35)}
+.globe .dot{fill:var(--gold);stroke:none}
+
+/* セクション共通 */
+section.block{padding-block:104px}
+.label{font-family:var(--f-latin);font-weight:600;font-size:12px;letter-spacing:.34em;color:var(--gold);margin-bottom:16px;text-transform:uppercase;display:flex;align-items:center;gap:14px}
+.label::before{content:"";width:32px;height:2px;background:var(--gold)}
+.block h2{font-size:clamp(26px,3.6vw,36px);font-weight:900}
+.alt{background:var(--bg-2)}
+
+/* 悩み */
+.worries{margin:44px 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:14px;max-width:780px}
+.worries li{list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:22px 24px 22px 54px;position:relative;font-size:16px;line-height:1.75;min-width:0}
+.worries li::before{content:"";position:absolute;left:24px;top:30px;width:14px;height:2px;background:var(--gold);transform:skewX(-24deg)}
+
+/* 特徴 */
+.points{margin-top:52px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.pt{min-width:0;border-top:2px solid var(--gold);padding-top:22px}
+.pt .no{font-family:var(--f-latin);font-weight:600;font-size:12px;letter-spacing:.3em;color:var(--gold)}
+.pt h3{font-size:18.5px;margin-top:10px}
+.pt p{margin-top:10px;color:var(--muted);font-size:14.5px}
+
+/* コーチ */
+.coach-hero{font-weight:900;font-size:clamp(26px,3.8vw,40px);color:var(--white);line-height:1.5}
+.coach-hero span{color:var(--gold)}
+.coach-badge{display:inline-block;margin-bottom:22px;font-weight:700;font-size:14px;letter-spacing:.1em;color:var(--on-gold);background:var(--gold);border-radius:999px;padding:5px 16px}
+.coach-sub{margin-top:24px;color:var(--text);font-size:17px;max-width:34em;line-height:2}
+
+/* 料金 */
+.price{margin-top:48px;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.price > div{padding:40px;min-width:0}
+.price .main{background:var(--panel);text-align:center}
+.price .k{font-size:14px;color:var(--muted)}
+.price .v{white-space:nowrap;font-family:var(--f-latin);font-weight:600;font-size:56px;color:var(--white);font-variant-numeric:tabular-nums;line-height:1.2}
+.price .v small{font-family:var(--f-jp);font-weight:700;font-size:16px;margin-left:4px}
+.price .sub{margin-top:10px;font-size:14px;color:var(--muted)}
+.price .guarantee{display:grid;align-content:center;justify-items:center;text-align:center;gap:6px}
+.seal{width:96px;height:96px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-weight:700;line-height:1.2;font-size:13px;margin-bottom:10px;text-align:center}
+.seal b{display:block;font-family:var(--f-latin);font-weight:600;font-size:30px}
+.guarantee h3{font-size:18px}
+.guarantee p{font-size:14px;color:var(--muted)}
+.price-note{margin-top:20px;font-size:14px;color:var(--muted);text-align:center}
+
+/* はじめるまで（順番） */
+.steps{margin-top:52px;list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;counter-reset:s}
+.steps li{counter-increment:s;min-width:0;position:relative;padding-top:52px}
+.steps li::before{content:"STEP 0" counter(s);position:absolute;top:0;left:0;font-family:var(--f-latin);font-weight:600;font-size:13px;letter-spacing:.2em;color:var(--gold)}
+.steps li::after{content:"";position:absolute;top:32px;left:0;right:-12px;height:1px;background:var(--line)}
+.steps li:last-child::after{right:0}
+.steps h3{font-size:16.5px}
+.steps .step-note{margin-top:6px;font-size:13.5px;color:var(--muted)}
+
+/* FAQ */
+.faq{margin-top:44px;border-top:1px solid var(--gold)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:22px 44px 22px 0;font-weight:500;font-size:16px;color:var(--white);position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"Q.";font-family:var(--f-latin);font-weight:600;color:var(--gold);margin-right:12px}
+.faq summary::after{content:"+";position:absolute;right:8px;top:17px;font-size:22px;color:var(--gold);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 24px 32px;color:var(--muted);font-size:15px}
+
+/* 最後のCTA */
+.final{text-align:center;background:var(--white)}
+.final h2{color:var(--navy)}
+.final .btn{background:var(--navy);color:var(--white)}
+.final .btn:hover{background:var(--bg)}
+.final .wrap{position:relative;z-index:1}
+.final img{width:min(400px,84%);height:auto;margin-inline:auto;display:block}
+.final h2{margin-top:44px;font-size:clamp(22px,3.2vw,30px);color:var(--navy)}
+.final .cta{margin-top:36px}
+
+/* 運営（代表はここだけ） */
+.about{background:var(--bg);padding-block:72px;border-top:1px solid var(--line)}
+.about .grid{display:grid;grid-template-columns:200px 1fr;gap:24px 48px}
+.about dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 24px;font-size:14.5px;min-width:0}
+.about dt{color:var(--muted)}
+.about dd{margin:0;color:var(--text);min-width:0}
+.career{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:2px;font-size:13.5px;color:var(--muted)}
+.about .note{margin-top:20px;font-size:13px;color:var(--muted)}
+
+footer{background:#030F1D;color:var(--muted);padding-block:28px;font-size:12.5px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 22px}
+footer a{text-decoration:none}
+footer .ig{display:inline-flex;align-items:center;gap:6px;color:var(--gold)}
+footer a:hover{color:var(--white);text-decoration:underline}
+
+@media (max-width:860px){
+  .hero .wrap{padding-block:80px 88px}
+  .hero .slash i:nth-child(1){width:70%;right:-34%}
+  .hero .kendoka{right:-30%;height:70%;opacity:.35}
+  .hero::before{display:none}
+  .worries{grid-template-columns:1fr}
+  .points{grid-template-columns:1fr 1fr;row-gap:36px}
+  .price{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr;row-gap:36px}
+  .about .grid{grid-template-columns:1fr}
+  .world .wrap{grid-template-columns:1fr;gap:40px}
+  .globe{width:min(220px,70%)}
+  section.block{padding-block:80px}
+}
+@media (max-width:520px){
+  body{font-size:15.5px}
+  .wrap{padding-inline:16px}
+  .top img{height:24px}
+  .hero .lead{font-size:16px}
+  .chips{gap:6px}
+  .chips span{font-size:12.5px;padding:3px 10px;letter-spacing:.04em}
+  .chips i{font-size:12px}
+  .poem{font-size:16.5px;gap:26px}
+  .points,.steps{grid-template-columns:1fr}
+  .price > div{padding:32px 22px}
+  .price .v{font-size:46px}
+  .btn{width:100%;padding-inline:20px}
+  .btn-main{justify-content:space-between;padding:12px 12px 12px 22px}
+  .top .btn{width:auto}
+  .about dl{grid-template-columns:1fr;gap:2px}
+  .about dd{margin-bottom:12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.wordmark{margin:0;font-family:Montserrat,sans-serif;font-weight:600;letter-spacing:.14em;font-size:15px;line-height:1.2;color:#0E2236;white-space:nowrap}
+.wordmark b{font-weight:600;letter-spacing:.2em}
+.wordmark.big{text-align:center;font-size:clamp(22px,5vw,34px);white-space:normal}
+.wordmark.big b{font-size:1.6em}
+.wordmark small{display:block;margin-top:12px;font-family:var(--f-jp);font-size:14px;letter-spacing:.12em;font-weight:500;color:#56657A}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0;padding:0;list-style:none}
+.facts li{background:rgba(255,255,255,.08);border:1px solid rgba(230,199,132,.45);border-radius:8px;padding:8px 14px;font-weight:700;font-size:15px;color:var(--white);line-height:1.4}
+.facts li b{color:var(--gold);font-size:17px}
+@media (max-width:520px){.facts li{font-size:13.5px;padding:7px 11px}.facts li b{font-size:15px}}
+.point-lead{margin:20px 0 44px;font-size:17px;line-height:1.9;font-weight:500;color:#E9EEF4}
+</style>
+
+
+
+<header class="top">
+  <div class="wrap">
+    <p class="wordmark" aria-label="MUSYA ONLINE COACH 剣道のオンライン個別指導"><b>MUSYA</b> ONLINE COACH</p>
+    <a class="btn sm" href="https://script.google.com/macros/s/AKfycbyXiUKtqjYN7roNbm3ijZS4Q43D1GfZO8cUezjHzHXluTizwgk1ImKpkdiwlpCmeEsdKw/exec" target="_blank" rel="noopener">無料体験<span class="pc">を申し込む</span></a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="slash" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <img class="kendoka" src="kendoka.png" alt="" aria-hidden="true" width="950" height="760">
+  <div class="wrap">
+    <p class="chips"><span>剣道</span><i>×</i><span>オンライン</span><i>×</i><span>専属コーチ</span></p>
+    <h1>すべての剣士に、<br><span>新たな可能性を。</span></h1>
+    <p class="lead">剣道のオンライン個別指導<small>MUSYA ONLINE COACH</small></p>
+    <ul class="facts"><li>対象 <b>小学4年生〜高校生</b></li><li>入会金 <b>0円</b></li><li>はじめの <b>2週間</b>は無料</li></ul>
+    <div class="cta">
+      <a class="btn btn-main" href="https://script.google.com/macros/s/AKfycbyXiUKtqjYN7roNbm3ijZS4Q43D1GfZO8cUezjHzHXluTizwgk1ImKpkdiwlpCmeEsdKw/exec" target="_blank" rel="noopener"><span class="btn-txt"><small>カードの登録だけ。料金はかかりません</small>2週間 無料体験を申し込む</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg></span></a>
+      <p class="slots"><span class="p">入力は2分ほど。</span><span class="p">無料期間中の解約なら、</span><span class="p">料金は一切かかりません。</span><br><span class="p">ご質問や、</span><span class="p">申込画面が開かないときは、</span><span class="p"><a href="https://lin.ee/pcWQ1v3i" target="_blank" rel="noopener">公式LINE</a>へどうぞ。</span><br>今月の受け入れ枠：<b>先着<span class="slot-n">3</span>名</b></p>
+    </div>
+  </div>
+</section>
+
+<section class="block statement">
+  <div class="wrap narrow">
+    <div class="poem">
+      <p><span class="p">剣士が</span><span class="p">道に迷ったとき、</span><span class="p">所属チームや道場で</span><span class="p">話せないことも</span><span class="p">ある。</span></p>
+      <p><span class="p">もっと気軽に</span><span class="p">相談できる人や、</span><span class="p">稽古場所が</span><span class="p">あったら…。</span></p>
+      <p><span class="p">そんな思いを抱えた</span><span class="p">剣士、指導者、保護者の</span><span class="p">第三の居場所となる、</span><span class="p">サードプレイスを</span><span class="p">作りたい。</span></p>
+      <p><span class="p">「すべての剣士に、</span><span class="p">新たな可能性を。」</span><span class="p">という理念のもと</span><span class="p">始めた</span><span class="p">千葉の剣道スクールには、</span><span class="p">通えない人も</span><span class="p">いるのが事実。</span></p>
+      <p><span class="p">オンラインならば、</span><span class="p">世界中どこにいても、</span><span class="p">悩める剣士の</span><span class="p">助けになれる。</span></p>
+      <p><span class="p">AIでなんでもわかる</span><span class="p">この時代に、</span><span class="p">必要なのは</span><span class="p">共に走ってくれる</span><span class="p">“人”の存在。</span><span class="p">信頼が生み出す</span><span class="p">無限の力は、</span><span class="p">いつの世も普遍。</span></p>
+      <p class="close"><span class="p">あなた専属の</span><span class="p">コーチが、</span><span class="p">剣士の道に</span><span class="p">寄り添い、</span><span class="p">ともに伴走します。</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <p class="label">Worries</p>
+    <h2>こんなことはありませんか</h2>
+    <ul class="worries">
+      <li><span class="p">一生懸命</span><span class="p">やっているのに、</span><span class="p">試合で勝てない。</span><span class="p">ライバルに追いつけない。</span></li>
+      <li><span class="p">先生に</span><span class="p">言われたことが、</span><span class="p">どういう意味なのか</span><span class="p">分からないままでいる。</span></li>
+      <li><span class="p">親は</span><span class="p">剣道をしたことがないので、</span><span class="p">子どもに</span><span class="p">教えることができない。</span></li>
+      <li><span class="p">所属の道場では、</span><span class="p">大勢の中のひとり。</span><span class="p">もっと個別に教わりたい。</span></li>
+      <li><span class="p">部活動の</span><span class="p">地域移行で、</span><span class="p">練習の日や場所が</span><span class="p">減ってしまった。</span></li>
+      <li><span class="p">もっと学びたい。</span><span class="p">でも、</span><span class="p">稽古の日は</span><span class="p">これ以上増やせない。</span><span class="p">周りに専門の</span><span class="p">先生や仲間が少ない。</span></li>
+      <li><span class="p">試合や稽古のあと、</span><span class="p">すぐに聞きたいことがある。</span><span class="p">聞きづらいこともある。</span><span class="p">気軽に相談できる</span><span class="p">ひとがいない。</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="block alt">
+  <div class="wrap">
+    <p class="label">Point</p>
+    <h2><span class="p">あなたに</span><span class="p">寄り添う、</span><span class="p">専属コーチ</span></h2>
+    <p class="point-lead"><span class="p">必要な指導をしながら、</span><span class="p">コーチングの手法（問いの力）で</span><span class="p">剣士の声を聞き、</span><span class="p">導きます。</span></p>
+    <div class="points">
+      <div class="pt"><p class="no">01</p><h3>専属のコーチと1対1</h3><p><span class="p">全国大会入賞、</span><span class="p">またはそれに準ずる</span><span class="p">成績を持つ</span><span class="p">コーチが、</span><span class="p">マンツーマンで</span><span class="p">あなただけを見ます。</span></p></div>
+      <div class="pt"><p class="no">02</p><h3><span class="p">稽古日誌に、</span><span class="p">コーチのコメント</span></h3><p><span class="p">稽古のあと、</span><span class="p">記録アプリ「武者ノート」に</span><span class="p">日誌を書くと、</span><span class="p">専属コーチが</span><span class="p">コメントを返します。</span><span class="p">（プランによります）</span></p></div>
+      <div class="pt"><p class="no">03</p><h3>必ず同性のコーチ</h3><p><span class="p">やり取りは、</span><span class="p">運営と保護者も</span><span class="p">見られる場所だけで。</span></p></div>
+      <div class="pt"><p class="no">04</p><h3>道場はそのまま</h3><p><span class="p">道場の先生の</span><span class="p">教えを大切に、</span><span class="p">外から支えます。</span></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block world">
+  <div class="wrap">
+    <div>
+      <p class="label">Online</p>
+      <h2><span class="p">世界中の、</span><span class="p">どこにいても。</span></h2>
+      <div class="body">
+        <p><span class="p">オンラインだから、</span><span class="p">住んでいる場所は</span><span class="p">関係ありません。</span></p>
+        <p><span class="p">近くに</span><span class="p">教わる場所がなくても、</span><span class="p">海外に</span><span class="p">住んでいても、</span><strong><span class="p">あなた専属の</span><span class="p">コーチが、</span><span class="p">剣の道に</span><span class="p">伴走します。</span></strong></p>
+      </div>
+    </div>
+    <svg class="globe" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="88"/>
+      <ellipse cx="100" cy="100" rx="44" ry="88" class="soft"/>
+      <ellipse cx="100" cy="100" rx="16" ry="88" class="soft"/>
+      <line x1="12" y1="100" x2="188" y2="100" class="soft"/>
+      <ellipse cx="100" cy="100" rx="78" ry="40" class="soft"/>
+      <circle cx="146" cy="74" r="4.5" class="dot"/>
+      <circle cx="62" cy="122" r="4.5" class="dot"/>
+      <circle cx="118" cy="140" r="3.5" class="dot"/>
+    </svg>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <p class="label">Coach</p>
+    <p class="coach-badge">全国大会入賞 またはそれに準ずる成績</p>
+    <p class="coach-hero">経験、技術、<br><span>なにより人間性。</span></p>
+    <p class="coach-sub"><span class="p">全国大会入賞、</span><span class="p">またはそれに準ずる</span><span class="p">成績を持つ、</span><span class="p">MUSYAが</span><span class="p">信頼して</span><span class="p">お願いしている</span><span class="p">コーチが、</span><span class="p">剣士の道に</span><span class="p">寄り添い、</span><span class="p">あなたの声を聞き、</span><span class="p">ともに伴走します。</span></p>
+  </div>
+</section>
+
+<section class="block alt">
+  <div class="wrap">
+    <p class="label">Price</p>
+    <h2>料金</h2>
+    <div class="price">
+      <div class="main">
+        <p class="k">月額</p>
+        <p class="v">18,000<small>円〜</small></p>
+        <p class="sub"><span class="p">プランと内容は、</span><span class="p">お申し込みフォームで</span><span class="p">ご案内します。</span></p>
+        <p class="sub" style="margin-top:16px">入会金はありません</p>
+      </div>
+      <div class="guarantee">
+        <div class="seal"><span><b>2</b>週間</span></div>
+        <h3>はじめは無料</h3>
+        <p><span class="p">オンライン指導と、</span><span class="p">稽古日誌へのコメント・チャットを</span><span class="p">無料で体験できます。</span><span class="p">（1人1回まで）</span></p>
+      </div>
+    </div>
+    <p class="price-note"><span class="p">ご不明な点は、</span><span class="p"><a href="https://lin.ee/pcWQ1v3i" target="_blank" rel="noopener">公式LINE</a>で</span><span class="p">お気軽にどうぞ。</span></p>
+  </div>
+</section>
+
+<section class="block" id="start"><span id="apply"></span>
+  <div class="wrap">
+    <p class="label">Flow</p>
+    <h2>はじめるまで</h2>
+    <ol class="steps">
+      <li><h3>無料体験に申し込む</h3><p class="step-note"><span class="p">フォームに</span><span class="p">お名前・メールアドレス・</span><span class="p">学年などを入れ、</span><span class="p">カードを登録します</span><span class="p">（この時点では</span><span class="p">料金はかかりません）。</span><span class="p">入力は2分ほどです。</span><span class="p">申し込み前の</span><span class="p">面談はありません。</span></p></li>
+      <li><h3>担当コーチが決まる</h3><p class="step-note"><span class="p">運営が</span><span class="p">同性のコーチを決め、</span><span class="p">2日以内に</span><span class="p">記録アプリ「武者ノート」の</span><span class="p">ご案内を</span><span class="p">メールでお送りします。</span><span class="p">その日から</span><span class="p">2週間が無料です。</span></p></li>
+      <li><h3>2週間の無料体験</h3><p class="step-note"><span class="p">オンライン指導と、</span><span class="p">稽古日誌へのコメント・</span><span class="p">チャットを</span><span class="p">体験できます。</span><span class="p">最初の指導で、</span><span class="p">目標や進め方を</span><span class="p">一緒に確かめます</span><span class="p">（高校生までは</span><span class="p">保護者の方も</span><span class="p">ご一緒に）。</span></p></li>
+      <li><h3>MUSYA ONLINE COACHスタート</h3><p class="step-note"><span class="p">続ける場合は、</span><span class="p">そのまま</span><span class="p">月額のお支払いが</span><span class="p">始まります。</span><span class="p">3か月、</span><span class="p">剣士の道に</span><span class="p">伴走します。</span></p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block alt">
+  <div class="wrap narrow">
+    <p class="label">Q&amp;A</p>
+    <h2>よくある質問</h2>
+    <div class="faq">
+      <details><summary>どんな人が対象ですか。</summary><p><span class="p">剣道を習っている、</span><span class="p">小学4年生から</span><span class="p">高校生までの方です。</span><span class="p">お申し込みは、</span><span class="p">保護者の方からお願いします。</span></p></details>
+      <details><summary><span class="p">所属の道場や</span><span class="p">部活の先生と</span><span class="p">教え方が</span><span class="p">違ったら、</span><span class="p">どうなりますか。</span></summary><p><span class="p">道場の先生の</span><span class="p">教えを</span><span class="p">否定することは</span><span class="p">ありません。</span><span class="p">考え方の</span><span class="p">一つとして、</span><span class="p">外から添えます。</span></p></details>
+      <details><summary>コーチを選べますか。</summary><p><span class="p">お選びいただくことは</span><span class="p">できません。</span><span class="p">担当は</span><span class="p">必ず同性の</span><span class="p">コーチです。</span></p></details>
+      <details><summary>すぐに始められますか。</summary><p><span class="p">同性のコーチの</span><span class="p">空き状況によっては、</span><span class="p">お待ちいただくことが</span><span class="p">あります。</span></p></details>
+      <details><summary><span class="p">無料期間中に</span><span class="p">解約できますか。</span></summary><p><span class="p">はい。</span><span class="p">無料期間が終わる前日までに</span><span class="p">ご連絡いただければ、</span><span class="p">料金は一切かかりません。</span><span class="p">無料期間は</span><span class="p">1人1回までです。</span></p></details>
+    </div>
+  </div>
+</section>
+
+<section class="block" aria-label="大人の方へ">
+  <div class="wrap narrow">
+    <p class="label">For Adults</p>
+    <h2>大人の方へ</h2>
+    <p style="margin-top:24px;color:var(--muted)"><span class="p">大人の剣士向けの</span><span class="p">コースを</span><span class="p">準備しています。</span><span class="p">ご希望の方は、</span><span class="p"><a href="https://lin.ee/pcWQ1v3i" target="_blank" rel="noopener">公式LINE</a>で</span><span class="p">お知らせください。</span><span class="p">始まるときに</span><span class="p">ご案内します。</span></p>
+  </div>
+</section>
+
+<section class="block final">
+  <div class="wrap narrow">
+    <p class="wordmark big"><b>MUSYA</b><br>ONLINE COACH<small>剣道のオンライン個別指導</small></p>
+    <h2>まずは、2週間の無料体験から。</h2>
+    <div class="cta">
+      <a class="btn btn-main" href="https://script.google.com/macros/s/AKfycbyXiUKtqjYN7roNbm3ijZS4Q43D1GfZO8cUezjHzHXluTizwgk1ImKpkdiwlpCmeEsdKw/exec" target="_blank" rel="noopener"><span class="btn-txt"><small>カードの登録だけ。料金はかかりません</small>2週間 無料体験を申し込む</span><span class="btn-ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg></span></a>
+      <p class="slots"><span class="p">入力は2分ほど。</span><span class="p">無料期間中の解約なら、</span><span class="p">料金は一切かかりません。</span><br><span class="p">ご質問や、</span><span class="p">申込画面が開かないときは、</span><span class="p"><a href="https://lin.ee/pcWQ1v3i" target="_blank" rel="noopener">公式LINE</a>へどうぞ。</span><br>今月の受け入れ枠：<b>先着<span class="slot-n">3</span>名</b></p>
+    </div>
+  </div>
+</section>
+
+<section class="about" aria-label="運営について">
+  <div class="wrap">
+    <div class="grid">
+      <p class="label" style="margin:0">About</p>
+      <div>
+        <dl>
+          <dt>運営</dt><dd>株式会社MUSYA SUGAR</dd>
+          <dt>代表</dt>
+          <dd>佐藤弘隆
+            <ul class="career">
+              <li>全日本剣道選手権大会 7回出場</li>
+              <li>インターハイ 優勝</li>
+              <li>全国選抜大会 優勝</li>
+              <li>国民体育大会 優勝</li>
+              <li>全日本学生剣道優勝大会 団体 2回優勝</li>
+              <li>全国警察剣道大会 個人 準優勝</li>
+              <li>筑波大学剣道部 元主将</li>
+              <li>元県警剣道特別訓練員</li>
+              <li>剣道錬士六段</li>
+            </ul>
+          </dd>
+        </dl>
+        <p class="note"><span class="p">個別指導は、</span><span class="p">MUSYAが信頼して</span><span class="p">お願いしているコーチが</span><span class="p">担当します。</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© MUSYA ONLINE COACH</span>
+    <nav aria-label="規約など"><a class="ig" href="https://www.instagram.com/musya_kendo/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a><a href="terms.html">利用規約</a><a href="tokushoho.html">特定商取引法に基づく表記</a><a href="privacy.html">プライバシーポリシー</a></nav>
+  </div>
+</footer>
+
+</body></html>
