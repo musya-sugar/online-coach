@@ -2,28 +2,34 @@
 <style>
 body{margin:0;background:#05172B;color:#E9EEF4;font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;line-height:1.8}
 .w{max-width:520px;margin:0 auto;padding:56px 20px 72px}
-.brand{font-family:Montserrat,"Helvetica Neue",Arial,sans-serif;font-weight:600;letter-spacing:.2em;font-size:13px;color:#E6C784;margin:0 0 28px;text-align:center}
-.lead{font-size:14px;color:#A3B3C6;text-align:center;margin:0 0 36px}
+.mark{display:block;width:52px;margin:0 auto 22px}
+.brand{font-family:Montserrat,"Helvetica Neue",Arial,sans-serif;font-weight:500;letter-spacing:.28em;font-size:11px;color:#8FA0B5;margin:0;text-align:center}
+.title{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-weight:400;letter-spacing:.32em;font-size:19px;color:#E6C784;margin:14px 0 0;text-align:center;text-indent:.32em}
+.rule{width:32px;height:1px;background:#E6C784;margin:24px auto;opacity:.6}
+.lead{font-size:13px;color:#B7C3D1;text-align:center;margin:0 0 44px;letter-spacing:.06em}
 label{display:block;font-size:14px;font-weight:700;margin:20px 0 6px}
 .h{font-weight:400;font-size:12px;color:#A3B3C6;margin-left:6px}
 input,textarea{width:100%;box-sizing:border-box;font-size:16px;padding:12px;border:1px solid #234566;border-radius:6px;background:#0E2B4B;color:#E9EEF4;font-family:inherit}
 textarea{min-height:120px}
-button{width:100%;margin-top:28px;font-size:16px;font-weight:700;padding:14px;border:0;border-radius:8px;background:#E6C784;color:#0A1E33;cursor:pointer}
+button{width:100%;margin-top:32px;font-size:15px;font-weight:500;letter-spacing:.12em;padding:14px;border:1px solid #E6C784;border-radius:4px;background:transparent;color:#E6C784;cursor:pointer}
 button:disabled{opacity:.5}
 .msg{margin-top:12px;font-size:14px;color:#F0A0A0}
 .hp{position:absolute;left:-9999px}
 .done{text-align:center;font-size:15px}
 .back{display:block;text-align:center;margin-top:40px;font-size:12px;color:#A3B3C6}
 </style></head><body><div class="w" id="app">
-<p class="brand">MUSYA ONLINE COACH VIP</p>
-<p class="lead">ご相談を受け付けています。<br>担当より、ご連絡いたします。</p>
+<img class="mark" src="musya_logo.svg" alt="MUSYA">
+<p class="brand">MUSYA ONLINE COACH</p>
+<p class="title">VIP プラン</p>
+<div class="rule"></div>
+<p class="lead">ご案内は担当より、ご連絡いたします。</p>
 <form id="f" novalidate>
 <label>お名前</label><input type="text" name="name" autocomplete="name">
 <label>メールアドレス</label><input type="email" name="email" autocomplete="email">
 <label>年齢<span class="h">年齢は問いません</span></label><input type="text" name="age" inputmode="numeric">
-<label>ご相談内容<span class="h">任意</span></label><textarea name="note"></textarea>
+<label>ご要望<span class="h">任意</span></label><textarea name="note"></textarea>
 <input class="hp" type="text" name="hp" tabindex="-1" autocomplete="off">
-<button type="submit" id="btn">送信する</button>
+<button type="submit" id="btn">ご案内を希望する</button>
 <div class="msg" id="msg"></div>
 </form>
 <a class="back" href="index.html">MUSYA ONLINE COACH</a>
@@ -41,7 +47,7 @@ f.addEventListener('submit',async function(e){
     var r=await fetch(ENDPOINT,{method:'POST',redirect:'follow',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'vip',form:v,hp:d.get('hp')||''})});
     var res=JSON.parse(await r.text());
     if(!res.ok)throw new Error(res.message||'');
-    document.getElementById('app').innerHTML='<p class="brand">MUSYA ONLINE COACH VIP</p><p class="done">ご相談を受け付けました。<br>担当より、ご連絡いたします。</p>';
-  }catch(err){msg.textContent=err.message||'送信できませんでした。時間をおいてお試しください。';btn.disabled=false;btn.textContent='送信する';}
+    document.getElementById('app').innerHTML='<img class="mark" src="musya_logo.svg" alt="MUSYA"><p class="brand">MUSYA ONLINE COACH</p><p class="title">VIP プラン</p><div class="rule"></div><p class="done">受け付けました。<br>ご案内は担当より、ご連絡いたします。</p>';
+  }catch(err){msg.textContent=err.message||'送信できませんでした。時間をおいてお試しください。';btn.disabled=false;btn.textContent='ご案内を希望する';}
 });
 </script></body></html>
