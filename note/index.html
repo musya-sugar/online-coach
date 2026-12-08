@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><title>武者ノート</title>
+<script>window.addEventListener("error",function(e){var d=document.createElement("div");d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#b00020;color:#fff;padding:8px 12px;border-radius:8px;font:13px sans-serif";d.textContent="画面の読みこみで問題が起きました。運営に伝えてください："+(e.message||"")+"（"+(e.lineno||"")+"）";(document.body||document.documentElement).appendChild(d);});</script>
+<style>[hidden]{display:none!important}body{margin:0;font-size:14px}</style>
+<title>武者ノート</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Shippori+Mincho+B1:wght@700;800&display=swap">
+<style>
+/* 1列のスマホ画面：上に今日の本数、下に10マスのスタンプカード */
+:root{
+  --bg:#f3f5f8; --paper:#ffffff; --ink:#1c2b44; --muted:#6b7689; --line:#d5dbe5;
+  --ai:#1f3a5f; --stamp:#c2456b; --stamp-soft:#f6dde5;
+  --display:"Shippori Mincho B1","Hiragino Mincho ProN",serif;
+  --body:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1622; --paper:#18212f; --ink:#e7ecf4; --muted:#97a2b5; --line:#2c3748;
+  --ai:#8fb3e0; --stamp:#ec7f9f; --stamp-soft:#3a2230; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1622; --paper:#18212f; --ink:#e7ecf4; --muted:#97a2b5; --line:#2c3748;
+  --ai:#8fb3e0; --stamp:#ec7f9f; --stamp-soft:#3a2230; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--display);font-weight:800;font-size:26px;margin:0;letter-spacing:.04em;text-wrap:balance}
+.sub{color:var(--muted);font-size:13px;margin:2px 0 0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.today{display:flex;flex-direction:column;gap:14px}
+.label{font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700}
+.count{display:flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
+.count b{font-family:var(--display);font-size:64px;line-height:1;color:var(--ai)}
+.count span{font-size:18px;color:var(--muted)}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ai);transition:width .3s}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{font-family:var(--body);font-weight:700;font-size:16px;border-radius:10px;border:1.5px solid var(--ai);
+  background:transparent;color:var(--ai);padding:12px 6px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+button:active{transform:scale(.97)}
+.big{grid-column:1/-1;background:var(--ai);color:var(--paper);font-size:18px;padding:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.link{border:none;padding:4px 0;font-size:13px;color:var(--muted);text-decoration:underline;font-weight:500}
+.card h2{font-family:var(--display);font-size:20px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.slot{aspect-ratio:1;max-width:100%;border:1.5px dashed var(--line);border-radius:50%;display:grid;place-items:center;position:relative}
+.slot .n{position:absolute;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.slot.on{border:none;background:var(--stamp-soft)}
+.slot svg{width:82%;height:82%}
+.slot .d{position:absolute;bottom:-2px;font-size:9px;color:var(--stamp);font-weight:700}
+.slot.new svg{animation:hanko .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes hanko{0%{transform:scale(2.2) rotate(-20deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.slot.new svg{animation:none}.bar i{transition:none}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-family:var(--display);font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.stats small{color:var(--muted);font-size:11px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  background:var(--stamp);color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.2);white-space:nowrap}
+.confirm{background:var(--stamp-soft);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.confirm .row button{flex:1}
+.note{font-size:12px;color:var(--muted);margin:0}
+.ctimes{margin:8px 0 4px}
+.ctimes p{font-size:12px;color:var(--muted);margin:0 0 4px}
+.ctimes .nb{display:inline-block}
+.ctimes table{width:100%;border-collapse:collapse;font-size:12px}
+.ctimes th,.ctimes td{border:1px solid var(--line);text-align:center;padding:3px 2px}
+.ctimes thead th{color:var(--muted);font-weight:normal}
+.ctimes tbody th{text-align:left;font-weight:normal;white-space:nowrap;padding-left:6px}
+.ctimes td.ok{color:var(--ink);font-weight:bold}
+.rank{display:flex;align-items:center;gap:12px}
+.rank .badge{font-family:var(--display);font-weight:800;font-size:22px;color:var(--stamp);border:2px solid var(--stamp);border-radius:8px;padding:2px 12px;white-space:nowrap}
+.rank .badge.none{color:var(--muted);border-color:var(--line);font-size:16px}
+.rank p{margin:0;font-size:13px;color:var(--muted)}
+.rank .badge small{font-size:14px;margin-right:2px}
+.goals .gl{display:grid;gap:6px}
+.goals label{font-size:13px;color:var(--muted);font-weight:700}
+.goals input{font-family:var(--body);font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.goals input:focus-visible{outline:3px solid var(--stamp);outline-offset:1px}
+.goals button{margin-top:6px;padding:10px 14px}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(15,22,34,.72);display:grid;place-items:center;overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ov .box{position:relative;z-index:2;background:var(--paper);border-radius:18px;padding:28px 22px;text-align:center;max-width:340px;width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.ov .box .big-ume svg{width:96px;height:96px}
+.ov h3{font-family:var(--display);font-size:24px;margin:0}
+.ov .newrank{font-family:var(--display);font-weight:800;font-size:34px;color:var(--stamp);border:3px solid var(--stamp);border-radius:10px;padding:2px 18px}
+.ov p{margin:0;color:var(--muted);font-size:14px}
+.petal{position:absolute;top:-40px;width:22px;height:22px;z-index:1;animation:fall linear forwards}
+.petal svg{width:100%;height:100%}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg) translateX(60px)}}
+@media (prefers-reduced-motion:reduce){.petal{display:none}}
+.toast{z-index:30}
+.word h2{font-family:var(--display);font-size:20px;margin:0}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:12px}
+.kc{aspect-ratio:1;max-width:100%;border:1.5px solid var(--line);border-radius:6px;display:grid;place-items:center;
+  font-family:var(--display);font-weight:800;font-size:clamp(30px,10vw,44px);color:transparent;
+  -webkit-text-stroke:1px var(--line);position:relative;background:
+  linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat,
+  linear-gradient(to top,var(--stamp-soft) var(--p,0%),transparent var(--p,0%));background-color:var(--paper);transition:--p .3s}
+.kc.part{-webkit-text-stroke:1px var(--stamp)}
+.kc.on{color:var(--paper);-webkit-text-stroke:0;background:var(--stamp);border-color:var(--stamp)}
+.kc.new{animation:ink .6s ease-out}
+@keyframes ink{0%{clip-path:circle(0% at 50% 50%)}100%{clip-path:circle(75% at 50% 50%)}}
+@media (prefers-reduced-motion:reduce){.kc.new{animation:none}}
+.wform{display:flex;gap:8px;margin-top:12px}
+.wform input{flex:1;min-width:0;font-family:var(--body);font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.wform input:focus-visible{outline:3px solid var(--stamp);outline-offset:1px}
+.wform button{padding:10px 14px;white-space:nowrap}
+.wform{flex-wrap:wrap}
+.wform input{flex:1 1 100%}
+.wform input::placeholder{font-size:14px}
+.wform button{flex:1 1 100%}
+.arch h2{font-family:var(--display);font-size:20px;margin:0}
+.alist{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column}
+.alist li{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.alist li:first-child{border-top:none;padding-top:0}
+.mini{display:flex;flex-wrap:wrap;gap:3px}
+.mini span{width:30px;height:30px;display:grid;place-items:center;border-radius:4px;font-family:var(--display);font-weight:800;font-size:18px;background:var(--stamp);color:var(--paper)}
+.mini.half span{background:var(--stamp-soft);color:var(--stamp)}
+.meta{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.meta b{color:var(--stamp);font-weight:700}
+.empty{color:var(--muted);font-size:13px;margin:10px 0 0}
+.when{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.when label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em}
+.when input{font-family:var(--body);font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0;flex:1}
+.log h2{font-family:var(--display);font-size:20px;margin:0}
+.loglist{list-style:none;margin:10px 0 0;padding:0}
+.loglist li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:14px}
+.loglist li:first-child{border-top:none}
+.loglist b{color:var(--ai)}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--line);padding:4px;border-radius:12px}
+.tabs button{border:none;border-radius:9px;padding:10px;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--paper);color:var(--ink)}
+.tabpane{display:flex;flex-direction:column;gap:18px}
+.panel h2{font-family:var(--display);font-size:20px;margin:0}
+#dform{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label,.f .lb{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em}
+.f input,.f textarea{font-family:var(--body);font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;min-width:0}
+.f textarea{resize:vertical;line-height:1.6}
+input[type="date"],input[type="datetime-local"]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-height:44px;text-align:left}
+input[type="date"]::-webkit-date-and-time-value,input[type="datetime-local"]::-webkit-date-and-time-value{text-align:left}
+.when input{width:100%}
+.when{display:grid;grid-template-columns:auto 1fr;}
+.when .link{grid-column:1/-1;justify-self:start}
+.f input:focus-visible,.f textarea:focus-visible{outline:3px solid var(--stamp);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ai);border-color:var(--ai);color:var(--paper);font-weight:700}
+.dlist{list-style:none;margin:10px 0 0;padding:0}
+.dlist li{padding:14px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.dlist li:first-child{border-top:none}
+.dhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.dhead b{font-family:var(--display);font-size:17px;font-variant-numeric:tabular-nums}
+.dhead span{color:var(--muted);font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tags span{font-size:12px;border:1px solid var(--ai);color:var(--ai);border-radius:999px;padding:1px 8px}
+.tags .sw{border-color:var(--stamp);color:var(--stamp)}
+.dnote{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.del{align-self:flex-end;border:none;padding:2px 0;font-size:12px;color:var(--muted);text-decoration:underline;font-weight:500}
+.del.armed{color:var(--stamp);font-weight:700}
+.gbn{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline}
+.gbn dt{font-family:var(--display);font-weight:800;font-size:14px;color:var(--ai)}
+.gbn dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.acts{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.send{font-size:14px;padding:7px 14px;border-radius:999px}
+.motto{margin:4px 0 0;font-family:var(--display);font-size:13px;color:var(--muted);letter-spacing:.08em}
+.gbnhelp{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.gbnhelp b{color:var(--ai);font-family:var(--display)}
+.f label .en{font-family:var(--display);font-size:13px;color:var(--ai);margin-right:6px;letter-spacing:.02em}
+.f label .k{font-family:var(--display);font-size:15px;color:var(--ai);margin-right:6px;letter-spacing:0}
+.copybox{width:100%;font-family:var(--body);font-size:13px;padding:8px;border:1.5px solid var(--stamp);border-radius:8px;background:var(--bg);color:var(--ink)}
+
+.mtabs{display:flex;gap:4px;background:var(--line);padding:3px;border-radius:10px}
+.mtabs button{border:none;border-radius:8px;padding:5px 12px;font-size:13px;color:var(--muted)}
+.mtabs button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+.kais{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media (max-width:420px){.kais{grid-template-columns:1fr}}
+.kai{border:1.5px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.kai.fixed{border-color:var(--ai);background:color-mix(in srgb,var(--ai) 8%,var(--paper))}
+.kn{font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kd{font-family:var(--display);font-weight:800;font-size:24px;color:var(--ai);font-variant-numeric:tabular-nums;line-height:1.3}
+.chip-s{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--stamp-soft);color:var(--stamp)}
+.chip-s.none{background:var(--line);color:var(--muted)}
+.chip-s.ok{background:var(--ai);color:var(--paper)}
+.kai input{font-family:var(--body);font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.kai .big{font-size:16px;padding:12px}
+.cands{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums;font-size:14px}
+.cands li{padding:2px 0}
+.meet{display:block;text-align:center;background:var(--ai);color:var(--paper);text-decoration:none;font-weight:700;border-radius:10px;padding:12px}
+.meet:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+.cbtns{display:flex;flex-direction:column;gap:6px}
+.cbtns button{font-size:15px;padding:10px;font-variant-numeric:tabular-nums}
+.cbtns button.armed{background:var(--ai);color:var(--paper)}
+.clist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:16px}
+.cname{font-family:var(--display);font-weight:800;font-size:18px;margin-bottom:6px}
+.coachview{display:flex;flex-direction:column;gap:18px}
+.cin{display:flex;flex-direction:column;gap:6px}
+.kai .link{align-self:flex-start}
+.lform{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.lform label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em}
+.lform input{font-family:var(--body);font-size:18px;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+#li-num{letter-spacing:.4em;font-variant-numeric:tabular-nums}
+.nstats{margin-top:6px}
+.nline{margin:12px 0 0}
+.nh{font-family:var(--display);font-size:16px;margin:18px 0 0}
+#foot{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+#foot[hidden]{display:none}
+.clist .row{align-items:center}
+.cmts{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.cmt{background:var(--stamp-soft);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.cmt p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cby{font-size:12px;font-weight:700;color:var(--stamp);display:flex;gap:8px}
+.cby span{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.cform{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.cform textarea{font-family:var(--body);font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;resize:vertical}
+.cform .send{align-self:flex-end}
+.chatbtn{display:block;text-align:center;margin-top:10px;border:1.5px solid var(--ai);color:var(--ai);border-radius:10px;padding:11px;font-weight:700;text-decoration:none}
+.cacts{display:flex;gap:6px;flex-wrap:wrap}
+.cacts a.send{text-decoration:none;display:inline-block;border:1.5px solid var(--ai);color:var(--ai)}
+.goalrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.goalrow input,.gform input{width:90px;font-family:var(--body);font-size:16px;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.gform{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;color:var(--muted)}
+.gform label{font-weight:700}
+.plan{font-family:var(--body);font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle;background:var(--line);color:var(--muted)}
+.plan.up{background:var(--ai);color:var(--paper)}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>武者ノート</h1>
+    <p class="motto">千日の稽古を鍛とし、万日の稽古を練とす</p>
+  </header>
+
+  <section class="panel login" id="loginPanel" aria-labelledby="li-title" hidden>
+    <h2 id="li-title">ログイン</h2>
+    <form id="li-mail" class="lform">
+      <label for="li-email">登録したメールアドレス</label>
+      <input type="email" id="li-email" autocomplete="email" inputmode="email" required>
+      <button class="big" type="submit">確認コードを送る</button>
+    </form>
+    <form id="li-code" class="lform" hidden>
+      <label for="li-num">メールに届いた6けたのコード</label>
+      <input id="li-num" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required>
+      <button class="big" type="submit">入る</button>
+      <button type="button" class="link" id="li-back">メールアドレスを入れ直す</button>
+    </form>
+  </section>
+
+  
+
+  <section class="coachview" id="coachView" hidden>
+    <section class="panel" aria-labelledby="cv-title">
+      <div class="row">
+        <h2 id="cv-title">担当の生徒</h2>
+        <div class="mtabs" role="group" aria-label="月">
+          <button type="button" data-m="0" aria-pressed="true">今月</button>
+          <button type="button" data-m="1" aria-pressed="false">来月</button>
+        </div>
+      </div>
+      <ul class="clist" id="clist"></ul>
+    </section>
+    <section class="panel" id="cnote" aria-labelledby="cn-title" hidden>
+      <div class="row"><h2 id="cn-title"></h2><button type="button" class="link" id="cn-close">とじる</button></div>
+      <div id="cn-body"></div>
+    </section>
+  </section>
+
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="t-suburi" aria-selected="true">素振り</button>
+    <button type="button" role="tab" id="t-diary" aria-selected="false">稽古日誌</button>
+    <button type="button" role="tab" id="t-lesson" aria-selected="false" hidden>指導の日程</button>
+  </div>
+
+  <section class="panel lesson" id="lessonPanel" aria-labelledby="lp-title" hidden>
+    <div class="row">
+      <h2 id="lp-title">指導の日程</h2>
+      <div class="mtabs" role="group" aria-label="月">
+        <button type="button" data-m="0" aria-pressed="true">今月</button>
+        <button type="button" data-m="1" aria-pressed="false">来月</button>
+      </div>
+    </div>
+    <p class="note" id="lp-coach"></p>
+    <div class="ctimes" id="lp-ctimes" hidden></div>
+    <div class="kais" id="lp-body"></div>
+    <a class="chatbtn" id="lp-chat" href="#" target="_blank" rel="noopener" hidden>コーチとのチャットを開く</a>
+  </section>
+  <div class="tabpane" id="p-diary" hidden>
+    <section class="panel" aria-labelledby="df-title">
+      <h2 id="df-title">今日の稽古日誌</h2>
+      <form id="dform">
+        <div class="f"><label for="d-date">日付</label><input type="date" id="d-date"></div>
+        <div class="f"><label for="d-place">場所</label><input id="d-place" maxlength="40" placeholder="例：市民体育館" autocomplete="off"></div>
+        <div class="f"><span class="lb">稽古の中身</span><div class="chips" id="chips"></div></div>
+        <div class="f"><label for="d-g"><span class="en">Good</span>よかったところ</label><textarea id="d-g" rows="2" maxlength="300" placeholder="例：面のあと、止まらずにぬけられた"></textarea></div>
+        <div class="f"><label for="d-b"><span class="en">Bad</span>わるかったところ</label><textarea id="d-b" rows="2" maxlength="300" placeholder="例：小手を打つとき、手元が上がる"></textarea></div>
+        <div class="f"><label for="d-n"><span class="en">Next</span>次どうする</label><textarea id="d-n" rows="2" maxlength="300" placeholder="例：手元を下げたまま、小手の素振りを100本"></textarea></div>
+        <div class="f"><label for="d-m">メモ（なんでも）</label><textarea id="d-m" rows="2" maxlength="400" placeholder="例：先生に言われたこと、思ったこと"></textarea></div>
+        <button class="big" type="submit">日誌を書く</button>
+      </form>
+    </section>
+    <section class="panel" aria-labelledby="dl-title">
+      <div class="row"><h2 id="dl-title">これまでの稽古日誌</h2><span class="sub" id="d-sum"></span></div>
+      <ul class="dlist" id="dlist"></ul>
+      <p class="empty" id="d-empty">書いた日誌がここに並びます。</p>
+    </section>
+  </div>
+
+  <div class="tabpane" id="p-suburi">
+  <section class="panel rank" aria-label="いまの称号">
+    <span class="badge" id="rank"><small>Lv</small>1 つぼみ</span>
+    <p id="rank-next"></p>
+  </section>
+
+  <section class="panel goals" aria-label="目標">
+    <form class="gl" id="gl-form">
+      <label for="gl-big">大きな目標</label>
+      <input id="gl-big" maxlength="40" placeholder="例：県大会で優勝する" autocomplete="off">
+      <label for="gl-month" id="gl-month-l">今月の目標</label>
+      <input id="gl-month" maxlength="40" placeholder="例：毎日100本ふる、練習試合で○勝する" autocomplete="off">
+      <button type="submit">目標を書く</button>
+    </form>
+  </section>
+
+  <section class="panel today" aria-labelledby="t-label">
+    <div class="label" id="t-label">今日の素振り</div>
+    <div class="count"><b id="cur">0</b><span id="goal-l">/ 目標 100本</span></div>
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    <div class="goalrow" id="goalrow"></div>
+    <div class="when">
+      <label for="when">ふった日時</label>
+      <input type="datetime-local" id="when">
+      <button type="button" id="now" class="link">いまにする</button>
+    </div>
+    <div class="btns">
+      <button id="b1" type="button">＋1本</button>
+      <button id="b10" type="button">＋10本</button>
+      <button id="b50" type="button">＋50本</button>
+      <button id="b100" class="big" type="button">100本ふった！</button>
+    </div>
+    <div class="row">
+      <button id="undo" class="link" type="button">ひとつ前にもどす</button>
+    </div>
+  </section>
+
+  <section class="panel word" aria-labelledby="w-title">
+    <div class="row">
+      <h2 id="w-title">今月の言葉</h2>
+      <span class="sub" id="w-left"></span>
+    </div>
+    <div class="kgrid" id="kgrid"></div>
+    <form class="wform" id="wform">
+      <label for="w" class="sub" hidden>好きな言葉</label>
+      <input id="w" maxlength="20" placeholder="好きな言葉" autocomplete="off">
+      <button type="submit">この言葉にする</button>
+    </form>
+    <p class="note" style="margin-top:8px">1日の目標をやりきった日ごとに文字が下から色づき、10日でぜんぶ完成します。</p>
+  </section>
+
+  <section class="panel card" aria-labelledby="c-title">
+    <div class="row">
+      <h2 id="c-title">1枚目のカード</h2>
+      <span class="sub" id="c-left"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="panel stats" aria-label="これまでの記録">
+    <div><b id="s-total">0</b><small>ぜんぶで（本）</small></div>
+    <div><b id="s-stamps">0</b><small>スタンプ</small></div>
+    <div><b id="s-cards">0</b><small>完成カード</small></div>
+  </section>
+
+  <section class="panel log" aria-labelledby="l-title">
+    <h2 id="l-title">最近の素振り</h2>
+    <ul class="loglist" id="loglist"></ul>
+    <p class="empty" id="l-empty">ふった日時と本数がここに並びます。</p>
+  </section>
+
+  <section class="panel arch" aria-labelledby="a-title">
+    <h2 id="a-title">これまでの言葉</h2>
+    <ul class="alist" id="alist"></ul>
+    <p class="empty" id="a-empty">10日やりきった言葉が、日付といっしょにここに残ります。</p>
+  </section>
+
+  <div>
+    <button id="reset" class="link" type="button">素振りの記録をぜんぶ消す</button>
+    <div class="confirm" id="confirm" hidden>
+      <span>素振りの記録（スタンプ・称号〈しょうごう〉・言葉）がすべて消えます。稽古日誌は残ります。よろしいですか？</span>
+      <div class="row"><button id="yes" type="button">消す</button><button id="no" type="button">やめる</button></div>
+    </div>
+  </div>
+  </div>
+  <p class="note" id="foot" hidden><span id="who"></span><span>記録は本人と担当のコーチ・運営だけが見られます。</span><button type="button" class="link" id="logout">ログアウト</button></p>
+</div>
+<div class="toast" id="toast" hidden></div>
+<div class="ov" id="ov" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="ov-t">
+    <div class="big-ume" id="ov-ume"></div>
+    <h3 id="ov-t">カード完成！</h3>
+    <p id="ov-p">素振り1,000本、おつかれさま。</p>
+    <div class="newrank" id="ov-rank" hidden></div>
+    <p id="ov-next"></p>
+    <button id="ov-ok" class="big" type="button" style="width:100%">つぎのカードへ</button>
+  </div>
+</div>
+
+<script>
+let st={total:0,stamps:[],hist:[]};
+function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+if(!Array.isArray(st.done))st.done=[];
+if(!Array.isArray(st.log))st.log=[];
+function nowLocal(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16);}
+if(!st.word)st.word={text:"初志貫徹",startTotal:st.total,ex:true,from:today()};
+if(st.word.startTotal==null)st.word.startTotal=Math.min(st.total,(st.word.start||0)*100);
+const GOAL=10; let lastFull=null;
+let GOAL_FIXED=0; // 会社のデータにある1日の目標（本人が決める・コーチも変えられる）
+function goalN(){return GOAL_FIXED||Math.max(10,Math.min(3000,+st.goal||100));}
+function dayTotals(){const m={};(st.log||[]).forEach(e=>{const d=String(e.t).slice(0,10);m[d]=(m[d]||0)+(+e.k||0);});return m;}
+function todayTotal(){return dayTotals()[today()]||0;}
+function recompute(){const m=dayTotals(),g=goalN();st.total=Object.values(m).reduce((a,b)=>a+b,0);
+  const s=new Set((st.stamps||[]).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&m[d]));
+  Object.keys(m).forEach(d=>{if(m[d]>=g)s.add(d);});st.stamps=[...s].sort();}
+function renderGoalRow(){const r=$("goalrow");if(!r)return;
+  r.innerHTML=`<label for="goal-in" class="note">1日の目標</label><input id="goal-in" type="number" inputmode="numeric" min="10" max="3000" step="1" value="${goalN()}"><span class="note">本</span><button type="button" class="link" id="goal-save">変える</button>`;}
+document.addEventListener("click",e=>{if(!e.target||e.target.id!=="goal-save")return;const v=Math.round(+$("goal-in").value||0);
+  if(v<10||v>3000){toast("10〜3000本で決めてください");return;}st.goal=v;GOAL_FIXED=v;save();render(-1);toast(`1日の目標を${v}本にしました`);
+  if(window.TOKEN_OK&&window.TOKEN_OK())api("setMyGoal",TOKEN,v).catch(()=>toast("目標を保存できませんでした。もう一度お試しください"));});
+const save=()=>{if(window.queueSave)window.queueSave();};
+const $=id=>document.getElementById(id);
+
+function ume(){ // 桜の花（花びらの先に切れ込み）
+  const petal="M50 50 C36 40 32 20 42 8 L50 16 L58 8 C68 20 64 40 50 50 Z";
+  let p="";for(let i=0;i<5;i++)p+=`<path d="${petal}" fill="var(--stamp)" transform="rotate(${i*72} 50 50)"/>`;
+  let s="";for(let i=0;i<5;i++){const a=(i*72-54)*Math.PI/180;
+    s+=`<line x1="50" y1="50" x2="${50+11*Math.cos(a)}" y2="${50+11*Math.sin(a)}" stroke="var(--paper)" stroke-width="1.6"/><circle cx="${50+11*Math.cos(a)}" cy="${50+11*Math.sin(a)}" r="1.8" fill="var(--paper)"/>`;}
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${p}${s}<circle cx="50" cy="50" r="3.5" fill="var(--paper)"/></svg>`;
+}
+const TITLES=[[1,"つぼみ"],[10,"一分咲き"],[30,"五分咲き"],[50,"七分咲き"],[100,"満開"],[300,"桜吹雪"],[500,"千本桜"],[1000,"<ruby>万朶<rt>ばんだ</rt></ruby>の桜"]];
+const PER_LV=1000; // 1,000本で1レベル（上限なし・上に行っても同じ本数）
+function levelOf(t){return Math.floor((+t||0)/PER_LV)+1;}
+function titleOf(lv){let r=TITLES[0];for(const x of TITLES)if(lv>=x[0])r=x;return r;}
+function levelText(t){const lv=levelOf(t),n=TITLES.find(x=>x[0]>lv),left=PER_LV-((+t||0)%PER_LV);
+  return `つぎのレベルまで あと${left.toLocaleString()}本`+(n?`／Lv${n[0]}で「${n[1]}」`:"");}
+function showOv(t,p,rank){
+  $("ov-ume").innerHTML=ume();
+  $("ov-t").textContent=t; $("ov-p").textContent=p;
+  $("ov-rank").hidden=!rank; if(rank)$("ov-rank").innerHTML=rank;
+  $("ov-next").innerHTML=levelText(st.total);
+  const ov=$("ov"); ov.querySelectorAll(".petal").forEach(e=>e.remove());
+  for(let i=0;i<28;i++){const p=document.createElement("div");p.className="petal";p.innerHTML=ume();
+    p.style.left=Math.random()*100+"%";const sz=14+Math.random()*16;p.style.width=p.style.height=sz+"px";
+    p.style.animationDuration=(3+Math.random()*3)+"s";p.style.animationDelay=(Math.random()*2)+"s";p.style.opacity=.6+Math.random()*.4;ov.appendChild(p);}
+  ov.hidden=false; $("ov-ok").focus();
+}
+function celebrate(cards){showOv(`${cards}枚目 完成！`,`1日の目標を${cards*10}日やりきりました。おつかれさま。`,null);}
+function lvCheck(t0){const a=levelOf(t0),b=levelOf(st.total);if(b<=a)return;
+  const ta=titleOf(a),tb=titleOf(b);
+  if(ta!==tb)showOv(`レベル${b}！`,"新しい称号（しょうごう）です。",tb[1]);
+  else setTimeout(()=>toast(`レベル${b}に上がりました！`),2400);}
+function ym(){return today().slice(0,7);}
+function renderGoals(){const g=st.goals||{},a=document.activeElement,same=g.ym===ym();
+  if(a!==$("gl-big"))$("gl-big").value=g.big||"";
+  $("gl-month-l").textContent=(+ym().slice(5))+"月の目標";
+  if(a!==$("gl-month")){$("gl-month").value=same?(g.month||""):"";
+    $("gl-month").placeholder=!same&&g.month?"先月："+g.month:"例：毎日100本ふる、練習試合で○勝する";}}
+function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2200);}
+
+function render(newIdx){
+  recompute(); const g=goalN(), cur=todayTotal(), n=st.stamps.length, cardNo=Math.floor(n/10)+1, inCard=n%10;
+  $("cur").textContent=cur.toLocaleString(); $("goal-l").textContent="/ 目標 "+g.toLocaleString()+"本"; $("bar").style.width=Math.min(100,cur/g*100)+"%"; renderGoalRow();
+  $("c-title").textContent=cardNo+"枚目のカード";
+  $("c-left").textContent="完成まであと"+(10-inCard)+"こ";
+  const start=(cardNo-1)*10; let h="";
+  for(let i=0;i<10;i++){const s=st.stamps[start+i];
+    h+= s ? `<div class="slot on${start+i===newIdx?" new":""}" title="${s}">${ume()}<span class="d">${s.slice(5).replace("-","/")}</span></div>`
+          : `<div class="slot"><span class="n">${i+1}</span></div>`;}
+  $("grid").innerHTML=h;
+  $("s-total").textContent=st.total.toLocaleString();
+  $("s-stamps").textContent=n; $("s-cards").textContent=Math.floor(n/10);
+  const chars=[...st.word.text], L=chars.length, p=wordProg(), x=p*L/GOAL, full=Math.floor(x+1e-9);
+  $("kgrid").innerHTML=chars.map((c,i)=>{const fr=Math.max(0,Math.min(1,x-i));
+    const cls=fr>=1?" on"+(lastFull!==null&&i>=lastFull?" new":""):fr>0?" part":"";
+    return `<div class="kc${cls}" style="--p:${(fr*100).toFixed(1)}%">${c.replace(/[<>&"]/g,"")}</div>`;}).join("");
+  lastFull=full;
+  const esc=s=>s.replace(/[<>&"]/g,""), md=s=>s?s.slice(5).replace("-","/"):"";
+  $("alist").innerHTML=st.done.slice().reverse().map(r=>`<li>
+    <div class="mini${r.ok?"":" half"}">${[...r.text].map(c=>`<span>${esc(c)}</span>`).join("")}</div>
+    <div class="meta"><span>${r.from?md(r.from)+" 〜 ":""}${md(r.to)}</span><span>${r.n.toLocaleString()}${r.u||"本"}</span>${r.ok?"<b>達成</b>":"<span>途中で変えた</span>"}</div></li>`).join("");
+  $("a-empty").hidden=st.done.length>0;
+  const W="日月火水木金土";
+  $("loglist").innerHTML=st.log.slice(-15).reverse().map(e=>{const d=new Date(e.t);
+    return `<li><span>${d.getMonth()+1}/${d.getDate()}（${W[d.getDay()]}） ${e.t.slice(11,16)}</span><b>＋${e.k}本</b></li>`;}).join("");
+  $("l-empty").hidden=st.log.length>0;
+  renderDiary();
+  $("w-left").textContent=(st.word.ex?"（例）":"")+(p>=GOAL?"ぜんぶ色づきました":`${p} / 10日`);
+  const lv=levelOf(st.total);
+  $("rank").innerHTML=`<small>Lv</small>${lv} ${titleOf(lv)[1]}`;
+  $("rank-next").innerHTML=levelText(st.total);
+  renderGoals();
+}
+function wordProg(){const f=st.word.from||"";return Math.min(GOAL,(st.stamps||[]).filter(d=>d>=f).length);}
+function add(k){
+  const t0=st.total, g=goalN(), s0=st.stamps.length, w0=wordProg();
+  const t=$("when").value||nowLocal(), day=t.slice(0,10);
+  st.log.push({t,k}); st.hist.push(k); if(st.hist.length>50)st.hist.shift();
+  $("when").value=nowLocal();
+  recompute();
+  const s1=st.stamps.length, w1=wordProg();
+  const wordDone=w0<GOAL&&w1>=GOAL&&!st.word.rec&&!st.word.ex;
+  if(wordDone){st.done.push({text:st.word.text,from:st.word.from||"",to:today(),n:GOAL,u:"日",ok:true});st.word.rec=true;}
+  save();
+  if(Math.floor(s1/10)>Math.floor(s0/10)){render(-1);celebrate(Math.floor(s1/10));}
+  else if(s1>s0){render(st.stamps.indexOf(day));toast("目標達成！スタンプ ゲット");}
+  else{render(-1);const left=g-(dayTotals()[day]||0);if(left>0)toast(`あと${left.toLocaleString()}本で目標達成`);}
+  if(wordDone)setTimeout(()=>toast(`「${st.word.text}」がぜんぶ色づきました！`),2400);
+  lvCheck(t0);
+}
+$("b10").onclick=()=>add(10);$("b50").onclick=()=>add(50);$("b100").onclick=()=>add(100);
+$("undo").onclick=()=>{if(!st.log.length){toast("もどせる記録がありません");return;}
+  const e=st.log.pop(); if(st.hist.length)st.hist.pop();
+  const d=String(e.t).slice(0,10); if((dayTotals()[d]||0)<goalN())st.stamps=st.stamps.filter(x=>x!==d);
+  recompute(); if(st.word.rec&&wordProg()<GOAL){st.done.pop();st.word.rec=false;}
+  save(); render(-1); toast(e.k+"本 取り消しました");};
+$("reset").onclick=()=>{$("confirm").hidden=false;$("reset").hidden=true;};
+$("no").onclick=()=>{$("confirm").hidden=true;$("reset").hidden=false;};
+$("wform").onsubmit=e=>{e.preventDefault();const t=$("w").value.replace(/\s/g,"").slice(0,20);
+  if(!t){toast("言葉を入れてください");return;}
+  const pr=wordProg();
+  if(!st.word.rec && !st.word.ex && pr>0)st.done.push({text:st.word.text,from:st.word.from||"",to:today(),n:pr,u:"日",ok:false});
+  st.word={text:t,startTotal:st.total,from:today()};st.hist=[];lastFull=null;$("w").value="";save();render(-1);toast(`「${t}」にしました`);};
+$("yes").onclick=()=>{st={total:0,stamps:[],hist:[],word:{text:st.word.text,startTotal:0,ex:st.word.ex,from:today()},done:[],log:[],diary:st.diary,lastPlace:st.lastPlace,goals:st.goals,monthGoals:st.monthGoals,goal:st.goal};lastFull=null;save();render(-1);$("confirm").hidden=true;$("reset").hidden=false;toast("記録を消しました");};
+$("ov-ok").onclick=()=>{$("ov").hidden=true;};
+$("when").value=nowLocal(); $("now").onclick=()=>{$("when").value=nowLocal();};
+
+/* ---- 稽古日誌 ---- */
+if(!Array.isArray(st.diary))st.diary=[];
+const KINDS=["切り返し","基本打ち","技稽古","掛かり稽古","地稽古","試合","日本剣道形","素振り"];
+const escH=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let sel=new Set(), armed=null;
+function renderChips(){$("chips").innerHTML=KINDS.map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${sel.has(k)}">${k}</button>`).join("");}
+$("chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);renderChips();};
+function swingsOn(day){return st.log.filter(e=>e.t.slice(0,10)===day).reduce((a,e)=>a+e.k,0);}
+function renderDiary(){
+  const W="日月火水木金土", list=st.diary.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.id-a.id);
+  $("dlist").innerHTML=list.map(e=>{const d=new Date(e.date+"T00:00"), sw=swingsOn(e.date);
+    return `<li><div class="dhead"><b>${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}（${W[d.getDay()]}）</b><span>${escH(e.place||"")}</span></div>
+      ${(e.kinds.length||sw)?`<div class="tags">${e.kinds.map(k=>`<span>${escH(k)}</span>`).join("")}${sw?`<span class="sw">素振り ${sw.toLocaleString()}本</span>`:""}</div>`:""}
+      ${(e.g||e.b||e.n)?`<dl class="gbn">${e.g?`<dt>Good</dt><dd>${escH(e.g)}</dd>`:""}${e.b?`<dt>Bad</dt><dd>${escH(e.b)}</dd>`:""}${e.n?`<dt>Next</dt><dd>${escH(e.n)}</dd>`:""}</dl>`:""}
+      ${e.note?`<p class="dnote">${escH(e.note)}</p>`:""}
+      ${e.memo?`<p class="dnote"><span class="sub">メモ：</span>${escH(e.memo)}</p>`:""}
+      ${commentsHTML(e.id)}
+      <div class="acts"><span></span>
+      <button type="button" class="del${armed===e.id?" armed":""}" data-id="${e.id}">${armed===e.id?"本当に消す":"消す"}</button></div></li>`;}).join("");
+  $("d-empty").hidden=st.diary.length>0;
+  const ym=today().slice(0,7);
+  $("d-sum").textContent=st.diary.length?`今月 ${st.diary.filter(e=>e.date.slice(0,7)===ym).length}回 ・ 通算 ${st.diary.length}回`:"";
+}
+function gbnText(e){const W="日月火水木金土",d=new Date(e.date+"T00:00"),sw=swingsOn(e.date),L=[];
+  L.push(`【稽古日誌】${d.getMonth()+1}/${d.getDate()}（${W[d.getDay()]}）${e.place?" "+e.place:""}`);
+  if(e.kinds.length)L.push("稽古："+e.kinds.join("・"));
+  if(sw)L.push(`素振り：${sw.toLocaleString()}本`);
+  if(e.g)L.push("Good よかったところ："+e.g);
+  if(e.b)L.push("Bad わるかったところ："+e.b);
+  if(e.n)L.push("Next 次どうする："+e.n);
+  if(e.note)L.push(e.note);
+  if(e.memo)L.push("メモ："+e.memo);
+  return L.join("\n");}
+function sendOne(btn,id){const e=st.diary.find(x=>x.id===id);if(!e)return;const text=gbnText(e);
+  const fallback=()=>{const li=btn.closest("li");if(li.querySelector(".copybox"))return;
+    const ta=document.createElement("textarea");ta.className="copybox";ta.readOnly=true;ta.rows=6;ta.value=text;li.appendChild(ta);ta.focus();ta.select();
+    toast("下の文を長押しでコピーしてください");};
+  try{navigator.clipboard.writeText(text).then(()=>toast("コピーしました。コーチとのチャットに貼ってください"),fallback);}catch(err){fallback();}}
+$("dlist").addEventListener("click",e=>{const s=e.target.closest(".send");if(s)sendOne(s,+s.dataset.id);});
+$("dlist").onclick=e=>{const b=e.target.closest(".del");if(!b)return;const id=+b.dataset.id;
+  if(armed===id){st.diary=st.diary.filter(x=>x.id!==id);armed=null;save();toast("日誌を消しました");}else armed=id;renderDiary();};
+$("dform").onsubmit=e=>{e.preventDefault();
+  const date=$("d-date").value||today(), place=$("d-place").value.trim(),
+    g=$("d-g").value.trim(), b=$("d-b").value.trim(), n=$("d-n").value.trim(), memo=$("d-m").value.trim();
+  if(!g&&!b&&!n&&!memo){toast("どこか1つは書いてください");return;}
+  st.diary.push({id:Date.now(),date,place,kinds:KINDS.filter(k=>sel.has(k)),g,b,n,memo});
+  st.lastPlace=place; save();
+  sel.clear(); renderChips(); ["d-g","d-b","d-n","d-m"].forEach(i=>$(i).value=""); $("d-date").value=today(); armed=null; renderDiary();
+  toast("書きました");};
+$("d-date").value=today(); $("d-place").value=st.lastPlace||""; renderChips();
+function tab(which){["suburi","diary","lesson"].forEach(k=>{const p=$(k==="lesson"?"lessonPanel":"p-"+k),t=$("t-"+k);if(p)p.hidden=k!==which;if(t)t.setAttribute("aria-selected",String(k===which));});}
+$("t-diary").onclick=()=>tab("diary"); $("t-suburi").onclick=()=>tab("suburi"); $("t-lesson").onclick=()=>tab("lesson");
+tab("suburi");
+render(-1);
+
+/* ==== ログイン・保存・指導の日程（会社のデータとやりとり） ==== */
+const TOKEN_KEY="musya-note-token";
+let TOKEN="", ME=null;
+try{TOKEN=localStorage.getItem(TOKEN_KEY)||"";}catch(e){}
+const IS_COACH=()=>ME&&(ME.role==="コーチ"||ME.role==="運営");
+let lMonth=0, armedFix=null, armedCancel=null;
+function ymOf(off){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+off);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
+function fmtDT(s){if(!s)return"";const m=s.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/);if(!m)return s;
+  const d=new Date(+m[1],+m[2]-1,+m[3]);return `${+m[2]}/${+m[3]}（${"日月火水木金土"[d.getDay()]}） ${m[4]}:${m[5]}`;}
+window.TOKEN_OK=()=>!!TOKEN;
+const ENDPOINT="https://script.google.com/macros/s/AKfycbxCJdL3Tl2w-TjeefaMTYo7tRcP_-vSiCqoLdEJQ3WDOObXMuPHLABvpz-_73CUFi0Hsw/exec";
+// credentials:"omit" でGoogleのログイン状態を送らない＝複数アカウントのSafariでも使える
+function api(fn,...args){return fetch(ENDPOINT,{method:"POST",redirect:"follow",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args})})
+  .catch(()=>{throw new Error("通信できませんでした。電波のよい所でもう一度お試しください");})
+  .then(r=>r.json()).then(o=>{if(o&&"r" in o)return o.r;throw new Error((o&&o.e)||"うまくいきませんでした。もう一度お試しください");});}
+function errMsg(e){return (e&&e.message)?e.message.replace(/^(Exception|Error):\s*/,""):"うまくいきませんでした。もう一度お試しください";}
+function needLogin(e){return /ログインしてください/.test(errMsg(e));}
+function meetBtn(s){return s.meet&&String(s.meet).indexOf("https:"+"/"+"/meet.google.com/")===0?`<a class="meet" href="${escH(s.meet)}" target="_blank" rel="noopener">Meetに入る</a>`:"";}
+function showOnly(view){
+  $("loginPanel").hidden=view!=="login";
+  $("lessonPanel").hidden=true;
+  document.querySelector(".tabs").hidden=view!=="student";
+  if(view!=="student"){$("p-diary").hidden=true;$("p-suburi").hidden=true;}else tab("suburi");
+  $("coachView").hidden=view!=="coach";
+  $("foot").hidden=view==="login"||view==="";
+}
+function failed(e){if(needLogin(e)){signOut(true);return;}toast(errMsg(e));}
+
+/* --- ログイン --- */
+let liEmail="";
+$("li-mail").onsubmit=e=>{e.preventDefault();liEmail=$("li-email").value.trim();const b=e.target.querySelector("button");b.disabled=true;
+  api("requestCode",liEmail).then(()=>{$("li-mail").hidden=true;$("li-code").hidden=false;$("li-num").value="";$("li-num").focus();
+    toast("登録があれば、確認コードを送りました");}).catch(err=>toast(errMsg(err))).finally(()=>b.disabled=false);};
+$("li-code").onsubmit=e=>{e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;
+  api("verifyCode",liEmail,$("li-num").value).then(t=>{TOKEN=t;try{localStorage.setItem(TOKEN_KEY,t);}catch(x){}boot();})
+    .catch(err=>toast(errMsg(err))).finally(()=>b.disabled=false);};
+$("li-back").onclick=()=>{$("li-code").hidden=true;$("li-mail").hidden=false;};
+function signOut(expired){const t=TOKEN;TOKEN="";ME=null;try{localStorage.removeItem(TOKEN_KEY);}catch(e){}
+  if(t&&!expired)api("logout",t).catch(()=>{});
+  st={total:0,stamps:[],hist:[],done:[],log:[],diary:[],word:{text:"初志貫徹",startTotal:0,ex:true,from:today()}};ready=false;COMMENTS=[];GOAL_FIXED=0;
+  $("li-code").hidden=true;$("li-mail").hidden=false;showOnly("login");
+  if(expired)toast("もう一度ログインしてください");}
+
+/* --- コーチのコメント --- */
+var COMMENTS=[];
+function chatOk(u){u=String(u||"");return ["chat","mail"].some(h=>u.indexOf("https:"+"/"+"/"+h+".google.com/")===0);}
+function cmtHTML(c,canDel){return `<div class="cmt"><div class="cby">${escH(c.by)}コーチのコメント<span>${escH(String(c.at).slice(5,16).replace("-","/"))}</span></div><p>${escH(c.body)}</p>${canDel?`<button type="button" class="del" data-cdel="${escH(c.id)}">${armedC===c.id?"本当に消す":"消す"}</button>`:""}</div>`;}
+let armedC=null;
+function commentsHTML(did){const l=(COMMENTS||[]).filter(c=>c.did===String(did));return l.length?`<div class="cmts">${l.map(c=>cmtHTML(c,false)).join("")}</div>`:"";}
+
+/* --- ノートの保存（生徒） --- */
+let noteRev="0", ready=false, saving=false, pending=false;
+window.queueSave=function(){if(!ready)return;pending=true;clearTimeout(queueSave.t);queueSave.t=setTimeout(pushNote,500);};
+function pushNote(){if(saving||!pending)return;saving=true;pending=false;
+  api("saveNote",TOKEN,noteRev,JSON.stringify(st)).then(r=>{noteRev=String(r);})
+    .catch(e=>{if(/開き直/.test(errMsg(e))){toast(errMsg(e));loadNote();}else{pending=true;failed(e);}})
+    .finally(()=>{saving=false;if(pending)queueSave.t=setTimeout(pushNote,1500);});}
+function normalize(s){s=s&&typeof s==="object"?s:{};
+  ["stamps","hist","done","log","diary"].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[];});
+  if(typeof s.total!=="number")s.total=0;
+  if(!s.word)s.word={text:"初志貫徹",startTotal:s.total,ex:true,from:today()};
+  return s;}
+function loadNote(){ready=false;
+  return api("getNote",TOKEN).then(r=>{noteRev=String(r.rev||"0");let s={};try{s=r.data?JSON.parse(r.data):{};}catch(e){}
+    COMMENTS=r.comments||[];GOAL_FIXED=+r.goal||0;st=normalize(s);lastFull=null;render(-1);$("d-place").value=st.lastPlace||"";ready=true;}).catch(failed);}
+
+/* --- 生徒：日程 --- */
+function inputHTML(n,i){return `<input type="datetime-local" step="900" aria-label="${n}回目の候補${i}">`;}
+function formHTML(n){return `<form class="kai" data-n="${n}"><div class="kn">${n}回目 <span class="chip-s none">まだ</span></div>
+  <p class="note">できる日時をできるだけ多く（10こまで・60分）</p>
+  <div class="cin">${[1,2,3].map(i=>inputHTML(n,i)).join("")}</div>
+  <button type="button" class="link" data-more="${n}">＋ 候補を足す</button>
+  <button class="big" type="submit">候補を送る</button></form>`;}
+function stuKai(n,s){
+  if(s&&s.state==="確定")return `<div class="kai fixed"><div class="kn">${n}回目 <span class="chip-s ok">決まり</span></div><div class="kd">${fmtDT(s.fixed)}〜</div>${meetBtn(s)}</div>`;
+  if(s&&s.state==="候補")return `<div class="kai"><div class="kn">${n}回目 <span class="chip-s">コーチの返事待ち</span></div>
+    <ul class="cands">${s.cands.map(c=>`<li>${fmtDT(c)}</li>`).join("")}</ul><button type="button" class="link" data-redo="${n}">候補を出し直す</button></div>`;
+  return formHTML(n);}
+/* --- 担当コーチの対応できる時間帯（メンバーシートの「対応時間」：申込画面・コーチ登録と同じ区分） --- */
+const CT_DAYS=["平日","土曜","日曜"],CT_BANDS=[["早朝","〜7時"],["朝","7〜9時"],["午前","9〜12時"],["午後","12〜17時"],["夕方","17〜19時"],["夜","19〜21時"],["深夜","21時〜"]];
+function renderCTimes(t){const box=$("lp-ctimes"),set=new Set(String(t||"").split(/[・,、\n]/).map(x=>x.trim()).filter(Boolean));
+  const has=CT_DAYS.some(d=>CT_BANDS.some(([n,h])=>set.has(`${d} ${n}${h}`)));box.hidden=!has;if(!has){box.innerHTML="";return;}
+  box.innerHTML=`<p>コーチの対応できる時間帯<span class="nb">（○の中から候補を出すと、早く決まります）</span></p><table><thead><tr><th></th>${CT_DAYS.map(d=>`<th>${d}</th>`).join("")}</tr></thead><tbody>${CT_BANDS.map(([n,h])=>`<tr><th>${n} ${h}</th>${CT_DAYS.map(d=>set.has(`${d} ${n}${h}`)?'<td class="ok">○</td>':'<td></td>').join("")}</tr>`).join("")}</tbody></table>`;}
+function renderStu(r){$("t-lesson").hidden=!r.coach;if(!r.coach&&!$("lessonPanel").hidden)tab("suburi");$("lp-chat").hidden=!chatOk(r.chat);if(chatOk(r.chat))$("lp-chat").href=r.chat;$("lp-coach").textContent=r.coach?`コーチ：${r.coach}`:"";renderCTimes(r.coachTimes);
+  $("lp-body").innerHTML=["1","2","3","4"].map(n=>stuKai(n,r.lessons[n])).join("");}
+function loadStu(){$("lp-body").innerHTML='<p class="note">読みこみ中…</p>';
+  api("getLessons",TOKEN,ymOf(lMonth)).then(renderStu).catch(e=>{$("lp-body").innerHTML="";failed(e);});}
+$("lp-body").addEventListener("click",e=>{
+  const m=e.target.closest("[data-more]");
+  if(m){const box=m.closest("form").querySelector(".cin"),k=box.children.length;
+    if(k>=10){toast("候補は10こまでです");return;}
+    box.insertAdjacentHTML("beforeend",inputHTML(m.dataset.more,k+1));box.lastElementChild.focus();
+    if(k+1>=10)m.hidden=true;return;}
+  const b=e.target.closest("[data-redo]");if(!b)return;
+  b.closest(".kai").outerHTML=formHTML(b.dataset.redo);});
+$("lp-body").addEventListener("submit",e=>{e.preventDefault();const f=e.target,n=f.dataset.n;
+  const cands=[...f.querySelectorAll("input")].map(i=>i.value).filter(Boolean);
+  if(!cands.length){toast("日時を1つ以上入れてください");return;}
+  const btn=f.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="送っています…";
+  api("proposeTimes",TOKEN,ymOf(lMonth),n,cands).then(r=>{renderStu(r);toast("候補を送りました。コーチにメールで知らせます");})
+    .catch(err=>{btn.disabled=false;btn.textContent="候補を送る";failed(err);});});
+
+/* --- コーチ：日程 --- */
+function coachKai(n,s){
+  if(!s)return `<div class="kai"><div class="kn">${n}回目 <span class="chip-s none">候補まだ</span></div></div>`;
+  if(s.state==="確定")return `<div class="kai fixed"><div class="kn">${n}回目 <span class="chip-s ok">決まり</span></div><div class="kd">${fmtDT(s.fixed)}〜</div>${meetBtn(s)}
+    <button type="button" class="del${armedCancel===s.id?" armed":""}" data-cancel="${s.id}">${armedCancel===s.id?"本当に取り消す":"取り消す"}</button></div>`;
+  return `<div class="kai"><div class="kn">${n}回目 <span class="chip-s">候補が届いています</span></div><div class="cbtns">
+    ${s.cands.map((c,i)=>{const a=armedFix===s.id+":"+i;return `<button type="button" class="${a?"armed":""}" data-fix="${s.id}" data-i="${i}">${a?"もう一度押すと決定":fmtDT(c)}</button>`;}).join("")}</div></div>`;}
+let coachData=null;
+function renderCoach(r){coachData=r;
+  $("clist").innerHTML=r.students.length?r.students.map(st=>`<li><div class="row"><div class="cname">${escH(st.name)}<span class="plan${/＋|上位/.test(st.plan||"")?" up":""}">${escH(st.plan||"")}</span>${ME.role==="運営"&&st.coach?`<span class="sub">（${escH(st.coach)}）</span>`:""}</div>
+    <div class="cacts">${chatOk(st.chat)?`<a class="send" href="${escH(st.chat)}" target="_blank" rel="noopener">チャット</a>`:""}<button type="button" class="send" data-note="${escH(st.sid)}" data-name="${escH(st.name)}">ノートを見る</button></div></div>
+    <div class="kais">${["1","2","3","4"].map(n=>coachKai(n,st.lessons[n])).join("")}</div></li>`).join(""):'<p class="empty">担当の生徒はまだいません。</p>';}
+function loadCoach(){$("clist").innerHTML='<p class="note">読みこみ中…</p>';
+  api("getLessons",TOKEN,ymOf(lMonth)).then(renderCoach).catch(e=>{$("clist").innerHTML="";failed(e);});}
+$("clist").addEventListener("click",e=>{
+  const f=e.target.closest("[data-fix]"), c=e.target.closest("[data-cancel]"), nb=e.target.closest("[data-note]");
+  if(nb){openNote(nb.dataset.note,nb.dataset.name);return;}
+  if(f){const k=f.dataset.fix+":"+f.dataset.i;
+    if(armedFix!==k){armedFix=k;renderCoach(coachData);return;}
+    armedFix=null;f.disabled=true;f.textContent="カレンダーに入れています…";
+    api("confirmTime",TOKEN,f.dataset.fix,+f.dataset.i).then(r=>{renderCoach(r);toast("決まりました。生徒にメールで知らせます");})
+      .catch(err=>{renderCoach(coachData);failed(err);});}
+  if(c){const id=c.dataset.cancel;
+    if(armedCancel!==id){armedCancel=id;renderCoach(coachData);return;}
+    armedCancel=null;c.disabled=true;
+    api("cancelFixed",TOKEN,id).then(r=>{renderCoach(r);toast("取り消しました。生徒にメールで知らせます");}).catch(err=>{renderCoach(coachData);failed(err);});}
+});
+
+/* --- コーチ：生徒のノートを見る（読むだけ） --- */
+let noteSid=null, noteData=null, noteGoal=0;
+function openNote(sid,name){noteSid=sid;$("cn-title").textContent=name+"さんのノート";$("cn-body").innerHTML='<p class="note">読みこみ中…</p>';$("cnote").hidden=false;
+  $("cnote").scrollIntoView({behavior:"smooth",block:"start"});
+  api("getStudentNote",TOKEN,sid).then(r=>{let s={};try{s=r.data?JSON.parse(r.data):{};}catch(e){}COMMENTS=r.comments||[];noteGoal=+r.goal||0;noteData=normalize(s);noteData.plan=r.plan||"";$("cn-body").innerHTML=noteHTML(noteData);}).catch(e=>{$("cn-body").innerHTML="";failed(e);});}
+$("cn-body").addEventListener("submit",e=>{e.preventDefault();
+  const gf=e.target.closest(".gform");
+  if(gf){const v=Math.round(+gf.querySelector("input").value||0);if(v<10||v>3000){toast("10〜3000本で決めてください");return;}
+    api("setGoal",TOKEN,noteSid,v).then(n=>{noteGoal=n;$("cn-body").innerHTML=noteHTML(noteData);toast(`1日の目標を${n}本にしました`);}).catch(failed);return;}
+  const f=e.target.closest(".cform");if(!f)return;const ta=f.querySelector("textarea"),b=f.querySelector("button");
+  const text=ta.value.trim();if(!text){toast("コメントを書いてください");return;}b.disabled=true;
+  api("addComment",TOKEN,noteSid,f.dataset.did,text).then(l=>{COMMENTS=l;$("cn-body").innerHTML=noteHTML(noteData);toast("コメントを送りました。生徒にメールで知らせます");})
+    .catch(err=>{b.disabled=false;failed(err);});});
+$("cn-body").addEventListener("click",e=>{const b=e.target.closest("[data-cdel]");if(!b)return;const id=b.dataset.cdel;
+  if(armedC!==id){armedC=id;$("cn-body").innerHTML=noteHTML(noteData);return;}
+  armedC=null;api("deleteComment",TOKEN,id).then(l=>{COMMENTS=l;$("cn-body").innerHTML=noteHTML(noteData);toast("コメントを消しました");}).catch(failed);});
+$("cn-close").onclick=()=>{$("cnote").hidden=true;$("cn-body").innerHTML="";noteSid=null;noteData=null;};
+function noteHTML(s){const W="日月火水木金土";
+  const lv=levelOf(s.total), r=titleOf(lv), wp=Math.max(0,Math.min(GOAL,s.total-s.word.startTotal));
+  const sw=day=>s.log.filter(e=>String(e.t).slice(0,10)===day).reduce((a,e)=>a+(+e.k||0),0);
+  const diary=s.diary.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.id-a.id).slice(0,30);
+  const g=noteGoal||Math.max(10,+s.goal||100);
+  return `<form class="gform"><label for="cn-goal">1日の目標</label><input id="cn-goal" type="number" inputmode="numeric" min="10" max="3000" step="1" value="${g}"><span>本</span><button class="send" type="submit">変える</button></form>
+  <div class="stats nstats"><div><b>${s.total.toLocaleString()}</b><small>素振り（本）</small></div><div><b>${s.stamps.length}</b><small>目標達成の日</small></div><div><b>Lv${lv} ${r[1]}</b><small>レベル・称号</small></div></div>
+  <p class="nline"><span class="sub">今月の言葉</span> <b>${escH(s.word.ex?"（まだ決めていない）":s.word.text)}</b> ${s.word.ex?"":`${Math.min(10,(s.stamps||[]).filter(d=>d>=(s.word.from||"")).length)} / 10日`}</p>
+  <p class="nline"><span class="sub">大きな目標</span> <b>${escH((s.goals&&s.goals.big)||"（まだ書いていない）")}</b></p>
+  <p class="nline"><span class="sub">今月の目標</span> <b>${escH((s.goals&&s.goals.ym===today().slice(0,7)&&s.goals.month)||"（まだ書いていない）")}</b></p>
+  <h3 class="nh">最近の素振り</h3>
+  ${s.log.length?`<ul class="loglist">${s.log.slice(-10).reverse().map(e=>{const d=new Date(e.t);return `<li><span>${d.getMonth()+1}/${d.getDate()}（${W[d.getDay()]}） ${escH(String(e.t).slice(11,16))}</span><b>＋${+e.k||0}本</b></li>`;}).join("")}</ul>`:'<p class="empty">まだありません。</p>'}
+  <h3 class="nh">稽古日誌</h3>
+  ${diary.length?`<ul class="dlist">${diary.map(e=>{const d=new Date(e.date+"T00:00"),n=sw(e.date);
+    return `<li><div class="dhead"><b>${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}（${W[d.getDay()]}）</b><span>${escH(e.place||"")}</span></div>
+    ${((e.kinds||[]).length||n)?`<div class="tags">${(e.kinds||[]).map(k=>`<span>${escH(k)}</span>`).join("")}${n?`<span class="sw">素振り ${n.toLocaleString()}本</span>`:""}</div>`:""}
+    ${(e.g||e.b||e.n)?`<dl class="gbn">${e.g?`<dt>Good</dt><dd>${escH(e.g)}</dd>`:""}${e.b?`<dt>Bad</dt><dd>${escH(e.b)}</dd>`:""}${e.n?`<dt>Next</dt><dd>${escH(e.n)}</dd>`:""}</dl>`:""}
+    ${e.memo?`<p class="dnote"><span class="sub">メモ：</span>${escH(e.memo)}</p>`:""}
+    ${(()=>{const l=COMMENTS.filter(c=>c.did===String(e.id));return l.length?`<div class="cmts">${l.map(c=>cmtHTML(c,true)).join("")}</div>`:"";})()}
+    ${/＋|上位/.test(s.plan||"")?`<form class="cform" data-did="${escH(String(e.id))}"><textarea maxlength="2000" rows="6" aria-label="コーチのコメント" placeholder="日誌（Good・Bad・Next）を読んで、まとめてコメントを書いてください"></textarea><button class="send" type="submit">コメントを送る</button></form>`:""}</li>`;}).join("")}</ul>`:'<p class="empty">まだありません。</p>'}`;}
+
+/* --- 月の切りかえ・起動 --- */
+function setMonthBtns(){document.querySelectorAll(".mtabs button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.m===lMonth)));}
+document.querySelectorAll(".mtabs").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  lMonth=+b.dataset.m;setMonthBtns();armedFix=armedCancel=null;IS_COACH()?loadCoach():loadStu();}));
+$("logout").onclick=()=>signOut(false);
+function boot(){
+  if(!TOKEN){showOnly("login");return;}
+  showOnly("");
+  api("whoami",TOKEN).then(me=>{ME=me;$("who").textContent=me.name+"さん";
+    if(IS_COACH()){showOnly("coach");loadCoach();}else{showOnly("student");$("t-lesson").hidden=true;loadStu();loadNote();}}).catch(e=>{if(needLogin(e))signOut(true);else toast(errMsg(e));});
+}
+boot();
+</script>
+
+</html>

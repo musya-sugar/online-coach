@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>MUSYA ONLINE COACH 継続のお申し込み</title>
+<script src="https://web.squarecdn.com/v1/square.js"></script>
+<style>
+  :root { --navy:#1b2a4a; --line:#d5dbe5; --bg:#f6f8fb; --err:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:#222; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.7; }
+  .wrap { max-width:560px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:20px; color:var(--navy); margin:0 0 4px; }
+  .lead { font-size:14px; margin:0 0 20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 16px; margin-bottom:16px; }
+  h2 { font-size:16px; color:var(--navy); margin:0 0 12px; }
+  label.q { display:block; font-weight:bold; font-size:14px; margin:14px 0 4px; }
+  label.q:first-of-type { margin-top:0; }
+  .req { color:var(--err); font-weight:normal; font-size:12px; margin-left:4px; }
+  .help { font-size:12px; color:#555; margin:0 0 6px; }
+  input[type=text], input[type=email], input[type=tel], select { width:100%; font-size:16px; padding:10px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .opts label { display:block; font-size:15px; padding:6px 0; }
+  .note { font-size:13px; background:#eef3fa; border-radius:6px; padding:10px 12px; margin:10px 0 0; }
+  #card-container { min-height:90px; }
+  button { width:100%; font-size:17px; font-weight:bold; padding:14px; border:0; border-radius:8px; background:var(--navy); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .msg { font-size:14px; margin-top:10px; color:var(--err); }
+  .done { text-align:center; padding:32px 16px; }
+  .small { font-size:12px; color:#555; }
+  .plan { display:flex; align-items:flex-start; gap:10px; border:1px solid var(--line); border-radius:8px; padding:12px; margin:10px 0; cursor:pointer; }
+  .plan input { margin-top:5px; transform:scale(1.3); flex:none; }
+  .plan b { font-size:15px; display:block; }
+  .plan .small { display:block; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <h1>MUSYA ONLINE COACH</h1>
+  <p class="lead">継続のお申し込み</p>
+<div class="card" id="loading"><p>読み込み中…</p></div>
+  <div class="card" id="ng" hidden><p>このページは開けません。リンクの有効期限が切れたか、すでにお手続きが済んでいます。</p><p class="small">ご不明な点は info@musya.jp までご連絡ください。</p></div>
+<div id="okbox" hidden>
+  <div class="card">
+    <p style="margin:0"><span data-v="payer"></span> 様（受講される方：<span data-v="student"></span> 様）</p>
+    <p class="note">無料体験のあとも続ける場合のお申し込みです。お申し込みいただくまで、料金はかかりません。</p>
+  </div>
+  <form id="f" class="card" novalidate>
+    <h2>プラン</h2>
+    <div id="plans"></div>
+    <h2 style="margin-top:20px">契約の条件</h2>
+    <ul class="small" style="padding-left:1.2em;margin:0">
+      <li>初回の課金日：<b><span data-v="startText"></span></b>。以後、毎月同じ日に月額を課金します。</li>
+      <li>契約期間：初回の課金日から3か月単位。期間の満了までに解約のお申し出がなければ、同じ条件で3か月ずつ更新します。</li>
+      <li>契約期間の途中で解約された場合も、その3か月分の料金がかかります。支払い済みの料金は返金しません。</li>
+      <li>休会：1か月単位・最大2か月まで（休会中は課金を停止）。</li>
+      <li>解約・休会のお申し出：公式LINEまたは info@musya.jp まで。</li>
+      <li>入会金はありません。</li>
+    </ul>
+    <h2 style="margin-top:20px">お支払いに使うカード</h2>
+    <p class="help">カード情報は決済会社Square（スクエア）の画面に直接入力され、当社には届きません。</p>
+    <div id="card-container"></div>
+    <h2 style="margin-top:20px">同意</h2>
+    <p class="small"><a href="https://online-coach.musya.jp/terms.html" target="_blank">利用規約</a>・<a href="https://online-coach.musya.jp/tokushoho.html" target="_blank">特定商取引法に基づく表記</a>・<a href="https://online-coach.musya.jp/privacy.html" target="_blank">プライバシーポリシー</a>と、上の契約の条件を確かめ、同意します。</p>
+    <div class="opts"><label><input type="checkbox" name="agree"> 同意して申し込みます</label></div>
+    <button type="submit" id="btn" disabled>読み込み中…</button>
+    <div class="msg" id="msg"></div>
+  </form>
+<script>
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyXiUKtqjYN7roNbm3ijZS4Q43D1GfZO8cUezjHzHXluTizwgk1ImKpkdiwlpCmeEsdKw/exec';
+  var QS = new URLSearchParams(location.search), ID = QS.get('id') || '', TK = QS.get('t') || '';
+  var APP_ID = '', LOCATION_ID = '', PAYER = '', EMAIL = '';
+  // credentials:'omit' でGoogleのログイン状態を送らない＝複数アカウントのSafariでも開ける
+  function call(fn, args) {
+    return fetch(ENDPOINT, { method: 'POST', redirect: 'follow', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, args: args }) }).then(function (r) { return r.json(); })
+      .then(function (o) { if (o && 'r' in o) return o.r; throw new Error((o && (o.e || o.message)) || '通信できませんでした'); });
+  }
+  function escH(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var form = document.getElementById('f'), btn = document.getElementById('btn'), msg = document.getElementById('msg'), card = null;
+  function reset() { btn.disabled = false; btn.textContent = '同意してカードを登録し、申し込む'; }
+  (async function () {
+    var info = null;
+    try { info = await call('continueInfo', [ID, TK]); } catch (e) { info = null; }
+    document.getElementById('loading').hidden = true;
+    if (!info || !info.ok) { document.getElementById('ng').hidden = false; return; }
+    APP_ID = info.appId; LOCATION_ID = info.locationId; PAYER = info.payer; EMAIL = info.email;
+    document.querySelectorAll('[data-v]').forEach(function (el) { el.textContent = info[el.getAttribute('data-v')] || ''; });
+    document.getElementById('plans').innerHTML = Object.keys(info.plans).map(function (k) { var p = info.plans[k];
+      return '<label class="plan"><input type="radio" name="plan" value="' + escH(k) + '"><span><b>' + escH(p.label) + '</b><b>月額' + Number(p.price).toLocaleString() + '円</b><span class="small">' + escH(p.desc) + '</span></span></label>'; }).join('');
+    document.getElementById('okbox').hidden = false;
+    try { card = await window.Square.payments(APP_ID, LOCATION_ID).card(); await card.attach('#card-container'); reset(); }
+    catch (e) { msg.textContent = 'カードの入力欄を読み込めませんでした。ページを開き直してください。'; }
+  })();
+  form.addEventListener('submit', async function (ev) {
+    ev.preventDefault(); msg.textContent = '';
+    var fd = new FormData(form), plan = fd.get('plan');
+    if (!plan) { msg.textContent = 'プランを選んでください。'; return; }
+    if (!fd.get('agree')) { msg.textContent = '同意のチェックをお願いします。'; return; }
+    btn.disabled = true; btn.textContent = '送信中…';
+    try {
+      var r = await card.tokenize({ intent: 'STORE', customerInitiated: true, sellerKeyedIn: false,
+        billingContact: { givenName: PAYER, email: EMAIL, countryCode: 'JP' } });
+      if (r.status !== 'OK') { console.error(r.errors); throw new Error('カードを確認できませんでした（' + ((r.errors && r.errors[0] && (r.errors[0].message || r.errors[0].type)) || r.status) + '）。'); }
+      call('submitContinuation', [ID, TK, plan, true, r.token]).then(function (res) {
+        if (res && res.ok) {
+          document.getElementById('app').innerHTML = '<div class="card done"><h1>お申し込みを受け付けました</h1><p>' + res.plan + '（月額' + res.price + '円）で、' + res.start + 'から課金を始めます。</p><p class="small">確認のメールをお送りしました。</p></div>';
+          window.scrollTo(0, 0);
+        } else { msg.textContent = (res && res.message) || '送信できませんでした。'; reset(); }
+      }).catch(function () { msg.textContent = '送信できませんでした。時間をおいてお試しください。'; reset(); });
+    } catch (e) { msg.textContent = e.message || '送信できませんでした。'; reset(); }
+  });
+</script>
+</div>
+  <p class="small" style="text-align:center">ご質問は info@musya.jp まで　／　MUSYA運営事務局（株式会社MUSYA SUGAR）</p>
+</div>
+</body>
+</html>

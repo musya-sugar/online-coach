@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MUSYA ONLINE COACH 無料体験のお申し込み</title>
+<style>
+  :root { --navy:#1b2a4a; --line:#d5dbe5; --bg:#f6f8fb; --err:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:#222; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.7; }
+  .wrap { max-width:560px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:20px; color:var(--navy); margin:0 0 4px; }
+  .lead { font-size:14px; margin:0 0 20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 16px; margin-bottom:16px; }
+  h2 { font-size:16px; color:var(--navy); margin:0 0 12px; }
+  label.q { display:block; font-weight:bold; font-size:14px; margin:14px 0 4px; }
+  label.q:first-of-type { margin-top:0; }
+  .req { color:var(--err); font-weight:normal; font-size:12px; margin-left:4px; }
+  .help { font-size:12px; color:#555; margin:0 0 6px; }
+  input[type=text], input[type=email], input[type=tel], select { width:100%; font-size:16px; padding:10px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .opts label { display:block; font-size:15px; padding:6px 0; }
+  .grid { width:100%; border-collapse:collapse; font-size:14px; margin-top:4px; }
+  .grid th, .grid td { border:1px solid var(--line); text-align:center; padding:0; }
+  .grid thead th { background:#eef3fa; padding:6px 0; color:var(--navy); }
+  .grid tbody th { text-align:left; padding:6px 8px; font-weight:bold; white-space:nowrap; }
+  .grid tbody th span { display:block; font-weight:normal; font-size:12px; color:#555; }
+  .grid td label { display:block; padding:12px 0; cursor:pointer; }
+  .grid td input { width:22px; height:22px; margin:0; vertical-align:middle; }
+  .grid td:has(input:checked) { background:#dde7f5; }
+  .note { font-size:13px; background:#eef3fa; border-radius:6px; padding:10px 12px; margin:10px 0 0; }
+  button { width:100%; font-size:17px; font-weight:bold; padding:14px; border:0; border-radius:8px; background:var(--navy); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .msg { font-size:14px; margin-top:10px; color:var(--err); }
+  .done { text-align:center; padding:32px 16px; }
+  .small { font-size:12px; color:#555; }
+  /* スマホで言葉の途中で折れにくくする（Chrome系は文節で折る・Safariは無視されるので短い言葉は .nb で守る） */
+  body { word-break:auto-phrase; line-break:strict; overflow-wrap:anywhere; }
+  .nb { display:inline-block; }
+  html, body { overflow-x:hidden; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <h1>MUSYA ONLINE COACH</h1>
+  <p class="lead">無料体験のお申し込み（入力は3分ほどです）</p>
+
+  <div class="card">
+    <p class="small" style="margin:0">担当は必ず同性のコーチです。担当が決まり、武者ノートをご案内した日から14日間は無料です（オンライン指導2回まで・稽古日誌へのコメント・チャットを体験できます）。入会金はありません。</p>
+    <p class="note">カードの登録はいりません。体験だけなら、料金は一切かかりません。</p>
+  </div>
+
+  <form id="f" class="card" novalidate>
+    <h2>お申し込み内容</h2>
+    <label class="q">お申し込みをされる方（保護者）のお名前<span class="req">必須</span></label>
+    <input type="text" name="payer" autocomplete="name">
+    <label class="q">指導を受ける方のお名前<span class="req">必須</span></label>
+    <p class="help">ご本人が申し込む場合は、同じお名前を入れてください</p>
+    <input type="text" name="student">
+    <label class="q">メールアドレス<span class="req">必須</span></label>
+    <input type="email" name="email" autocomplete="email">
+    <label class="q">電話番号<span class="req">必須</span></label>
+    <input type="tel" name="phone" autocomplete="tel">
+    <label class="q">指導を受ける方の性別<span class="req">必須</span></label>
+    <p class="help">同性のコーチが担当するために伺います</p>
+    <div class="opts"><label><input type="radio" name="gender" value="男性"> 男性</label><label><input type="radio" name="gender" value="女性"> 女性</label></div>
+    <label class="q">学年<span class="req">必須</span></label>
+    <p class="help">剣道を習っている小学4年生〜高校生が対象です</p>
+    <select name="grade"><option value="">選んでください</option>
+      <option>小4</option><option>小5</option><option>小6</option><option>中1</option><option>中2</option><option>中3</option>
+      <option>高1</option><option>高2</option><option>高3</option></select>
+    <label class="q">指導を受けられる曜日・時間帯<span class="req">必須</span></label>
+    <p class="help"><span class="nb">いくつでも選べます。</span><span class="nb">多いほど、担当コーチが早く決まります。</span></p>
+    <table class="grid">
+      <thead><tr><th></th><th scope="col">平日</th><th scope="col">土曜</th><th scope="col">日曜</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">早朝<span>〜7時</span></th><td><label><input type="checkbox" name="times" value="平日 早朝〜7時" aria-label="平日 早朝〜7時"></label></td><td><label><input type="checkbox" name="times" value="土曜 早朝〜7時" aria-label="土曜 早朝〜7時"></label></td><td><label><input type="checkbox" name="times" value="日曜 早朝〜7時" aria-label="日曜 早朝〜7時"></label></td></tr>
+        <tr><th scope="row">朝<span>7〜9時</span></th><td><label><input type="checkbox" name="times" value="平日 朝7〜9時" aria-label="平日 朝7〜9時"></label></td><td><label><input type="checkbox" name="times" value="土曜 朝7〜9時" aria-label="土曜 朝7〜9時"></label></td><td><label><input type="checkbox" name="times" value="日曜 朝7〜9時" aria-label="日曜 朝7〜9時"></label></td></tr>
+        <tr><th scope="row">午前<span>9〜12時</span></th><td><label><input type="checkbox" name="times" value="平日 午前9〜12時" aria-label="平日 午前9〜12時"></label></td><td><label><input type="checkbox" name="times" value="土曜 午前9〜12時" aria-label="土曜 午前9〜12時"></label></td><td><label><input type="checkbox" name="times" value="日曜 午前9〜12時" aria-label="日曜 午前9〜12時"></label></td></tr>
+        <tr><th scope="row">午後<span>12〜17時</span></th><td><label><input type="checkbox" name="times" value="平日 午後12〜17時" aria-label="平日 午後12〜17時"></label></td><td><label><input type="checkbox" name="times" value="土曜 午後12〜17時" aria-label="土曜 午後12〜17時"></label></td><td><label><input type="checkbox" name="times" value="日曜 午後12〜17時" aria-label="日曜 午後12〜17時"></label></td></tr>
+        <tr><th scope="row">夕方<span>17〜19時</span></th><td><label><input type="checkbox" name="times" value="平日 夕方17〜19時" aria-label="平日 夕方17〜19時"></label></td><td><label><input type="checkbox" name="times" value="土曜 夕方17〜19時" aria-label="土曜 夕方17〜19時"></label></td><td><label><input type="checkbox" name="times" value="日曜 夕方17〜19時" aria-label="日曜 夕方17〜19時"></label></td></tr>
+        <tr><th scope="row">夜<span>19〜21時</span></th><td><label><input type="checkbox" name="times" value="平日 夜19〜21時" aria-label="平日 夜19〜21時"></label></td><td><label><input type="checkbox" name="times" value="土曜 夜19〜21時" aria-label="土曜 夜19〜21時"></label></td><td><label><input type="checkbox" name="times" value="日曜 夜19〜21時" aria-label="日曜 夜19〜21時"></label></td></tr>
+        <tr><th scope="row">深夜<span>21時〜</span></th><td><label><input type="checkbox" name="times" value="平日 深夜21時〜" aria-label="平日 深夜21時〜"></label></td><td><label><input type="checkbox" name="times" value="土曜 深夜21時〜" aria-label="土曜 深夜21時〜"></label></td><td><label><input type="checkbox" name="times" value="日曜 深夜21時〜" aria-label="日曜 深夜21時〜"></label></td></tr>
+      </tbody>
+    </table>
+
+    <h2 style="margin-top:20px">同意</h2>
+    <p class="small">利用規約・特定商取引法に基づく表記・プライバシーポリシーを確かめ、同意します。無料体験のお申し込みでは、料金は一切かかりません。体験のあと続ける場合は、プランと料金、契約の条件をご案内し、あらためてお申し込みいただきます（お返事がなければ、体験で終了となります）。会社が指導を録画して文字のまとめを作ることがあること（動画としては残しません）を理解しました。18歳未満の方は、保護者が申し込み、受講中の監督をします。</p>
+    <div class="opts"><label><input type="checkbox" name="agree"> 同意します</label></div>
+
+    <input type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+    <button type="submit" id="btn">無料体験を申し込む</button>
+    <div class="msg" id="msg"></div>
+  </form>
+  <p class="small" style="text-align:center">ご質問は info@musya.jp まで　／　MUSYA運営事務局（株式会社MUSYA SUGAR）</p>
+</div>
+
+<script>
+  // Apps Script「MUSYA ONLINE COACH 申込とカード登録」（12/04〜カードなし）の公開URL（doPost が受け取る）
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyXiUKtqjYN7roNbm3ijZS4Q43D1GfZO8cUezjHzHXluTizwgk1ImKpkdiwlpCmeEsdKw/exec';
+  var form = document.getElementById('f'), btn = document.getElementById('btn'), msg = document.getElementById('msg');
+
+  function values() {
+    var fd = new FormData(form);
+    return { payer: fd.get('payer'), student: fd.get('student'), email: fd.get('email'), phone: fd.get('phone'),
+      gender: fd.get('gender'), grade: fd.get('grade'), times: fd.getAll('times'), agree: !!fd.get('agree') };
+  }
+  function check(v) {
+    if (!v.payer || !v.email || !v.phone || !v.gender || !v.grade) return '未入力の項目があります。';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return 'メールアドレスの形を確かめてください。';
+    if (!v.times.length) return '指導を受けられる曜日・時間帯に、1つ以上チェックしてください。';
+    if (!v.agree) return '同意のチェックをお願いします。';
+    return '';
+  }
+
+  // Apps Script へ送る。text/plain にして事前確認（プリフライト）を出さない。
+  // credentials:'omit' でGoogleのログイン状態を送らない＝複数アカウントでも「ファイルを開けません」にならない
+  async function post(payload) {
+    var resp;
+    try {
+      resp = await fetch(ENDPOINT, { method: 'POST', redirect: 'follow', credentials: 'omit',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+    } catch (e) {
+      throw new Error('通信できませんでした。電波のよい所でもう一度お試しください。');
+    }
+    var text = await resp.text();
+    try { return JSON.parse(text); } catch (e) {
+      throw new Error('うまく送れませんでした。時間をおいてもう一度お試しいただくか、info@musya.jp までご連絡ください。');
+    }
+  }
+
+  form.addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    msg.textContent = '';
+    var v = values(), err = check(v);
+    if (err) { msg.textContent = err; return; }
+    btn.disabled = true; btn.textContent = '送信中…';
+    try {
+      var hp = form.querySelector('[name=hp]').value;
+      var res = await post({ form: v, hp: hp });
+      if (res && res.ok) {
+        var done = '<div class="card done"><h1>お申し込みを受け付けました</h1>' +
+          '<p>ご登録のメールアドレスに、受付のメールをお送りしました。</p>' +
+          (res.waitlist ? '<p>ただいま受け入れ枠がいっぱいのため、空き待ちとして受け付けました。空きが出しだい、順番にご連絡します。</p>' : '<p>2日以内に、担当コーチと武者ノートのご案内をお送りします。</p>') +
+          '<p class="small">無料体験のお申し込みです。料金はかかりません。</p></div>';
+        if (window.self !== window.top) {
+          // Wixの枠の中：枠の高さは固定なので、いま見ているボタンのあたりに完了の表示を出す
+          var y = Math.max(0, btn.getBoundingClientRect().top + window.scrollY - 320);
+          done = '<div style="height:' + y + 'px"></div>' + done;
+        }
+        document.getElementById('app').innerHTML = done;
+        if (window.self === window.top) window.scrollTo(0, 0);
+      } else {
+        throw new Error((res && res.message) || '送信できませんでした。');
+      }
+    } catch (e) {
+      msg.textContent = e.message || '送信できませんでした。';
+      console.error(e);
+      btn.disabled = false; btn.textContent = '無料体験を申し込む';
+    }
+  });
+</script>
+</body>
+</html>
