@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /moushikomi.html
+Disallow: /keizoku.html
+Disallow: /tsunagu.html
+Disallow: /note/
+Sitemap: https://online-coach.musya.jp/sitemap.xml
