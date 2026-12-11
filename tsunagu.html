@@ -54,9 +54,10 @@ function render() {
     h += '<div class="card"><div class="name">' + esc(p.student) + 'さん' + (/空き待ち/.test(p.state) ? '<span class="tag">空き待ち</span>' : '') + '</div>'
       + '<div class="sub">' + esc(p.gender) + '・' + esc(p.grade) + '　申込 ' + esc(p.date) + '<br>希望の時間帯：' + esc(p.times || 'なし') + '</div>'
       + (/重複の疑い/.test(p.memo) ? '<div class="warn">※ ' + esc(p.memo) + '<br>無料体験は1人1回まで。確かめてからつないでください。</div>' : '')
-      + '<select id="s' + i + '"><option value="">コーチを選ぶ</option>'
+      + (p.waitFor ? '<div class="warn">' + esc(p.waitFor) + 'コーチのログイン待ちです。ログインしたら自動でつなぎます（1時間ごとに確認）。</div>' : '')
+      + '<select id="s' + i + '"' + (p.waitFor ? ' style="display:none"' : '') + '><option value="">コーチを選ぶ</option>'
       + cs.map(function (x) { return '<option value="' + esc(x.c.id) + '">' + esc(x.c.name) + '（時間が合う ' + x.m + '・担当 ' + x.c.n + '人' + (x.c.noMail ? '・アカウント未作成' : '') + '）</option>'; }).join('')
-      + '</select><button id="b' + i + '" onclick="go(' + i + ')">つなぐ</button><div class="msg" id="m' + i + '"></div></div>';
+      + '</select><button id="b' + i + '" onclick="go(' + i + ')"' + (p.waitFor ? ' style="display:none"' : '') + '>つなぐ</button><div class="msg" id="m' + i + '"></div></div>';
   });
   h += '<h2>体験中（' + DATA.trial.length + '）</h2>';
   if (!DATA.trial.length) h += '<p class="empty">いまはいません。</p>';
@@ -71,11 +72,11 @@ function go(i) {
   var p = DATA.pending[i], sel = document.getElementById('s' + i), coachId = sel.value;
   if (!coachId) { document.getElementById('m' + i).textContent = 'コーチを選んでください。'; return; }
   var cname = sel.options[sel.selectedIndex].text.replace(/（.*$/, '');
-  if (!confirm(p.student + 'さん と ' + cname + ' をつなぎます。\n保護者とコーチにメールが届きます。よろしいですか？')) return;
+  if (!confirm(p.student + 'さん と ' + cname + ' の担当にします。\nアカウントがなければ自動で作ります（月1,900円）。コーチのログインを確かめてから、保護者とコーチにメールが届きます。よろしいですか？')) return;
   var b = document.getElementById('b' + i); b.disabled = true; b.textContent = 'つないでいます…';
   call('connectCoach', [K, p.id, coachId]).then(function (r) {
-    document.getElementById('m' + i).textContent = r.student + 'さん と ' + r.coach + ' をつなぎました。';
-    setTimeout(load, 1500);
+    document.getElementById('m' + i).textContent = r.message || (r.student + 'さん と ' + r.coach + ' をつなぎました。');
+    setTimeout(load, r.waiting ? 4000 : 1500);
   }).catch(function (e) {
     b.disabled = false; b.textContent = 'つなぐ';
     document.getElementById('m' + i).textContent = 'できませんでした：' + e.message;
