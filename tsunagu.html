@@ -62,7 +62,7 @@ function render() {
   h += '<h2>体験中（' + DATA.trial.length + '）</h2>';
   if (!DATA.trial.length) h += '<p class="empty">いまはいません。</p>';
   DATA.trial.forEach(function (t) {
-    h += '<div class="card"><div class="name">' + esc(t.student) + 'さん<span class="tag">' + esc(Math.min(t.day, 14)) + '日目／14日</span></div>'
+    h += '<div class="card"><div class="name">' + esc(t.student) + 'さん<span class="tag">' + (t.day > 0 ? esc(Math.min(t.day, 14)) + '日目／14日' : '1回目の指導前') + '</span></div>'
       + '<div class="sub">担当：' + esc(t.coach) + '　' + esc(t.gender) + '・' + esc(t.grade) + '</div></div>';
   });
   h += '<p class="empty">12日目に続けるかの案内が自動で届きます。続けなければ15日目に自動で終わります。</p>';
