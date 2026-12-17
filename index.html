@@ -61,6 +61,8 @@ a{color:inherit}
 .btn.sm{padding:9px 20px;font-size:13px;font-weight:500}
 .top .btn.sm{background:var(--navy);color:var(--white)}
 .top .btn.sm{white-space:nowrap;flex:none}
+.top-r{display:flex;align-items:center;gap:16px;flex:none}.coach-link{color:var(--navy);font-size:13px;text-decoration:none;white-space:nowrap;border-bottom:1px solid currentColor;padding-bottom:1px}.coach-btn{background:transparent;color:var(--white);border:1px solid rgba(255,255,255,.7)}.coach-btn:hover{background:rgba(255,255,255,.1)}
+@media (max-width:520px){.top-r{gap:10px}.coach-link{font-size:12px}.top .btn.sm{padding:8px 13px}.top .wordmark{font-size:12px;letter-spacing:.06em}}
 .hero h1 span{white-space:nowrap}
 .btn-main .btn-txt>*{white-space:nowrap}
 @media (max-width:520px){.pc{display:none}.wordmark{font-size:13px;letter-spacing:.1em}.btn-main .btn-txt{font-size:16.5px}}
@@ -244,7 +246,8 @@ footer a:hover{color:var(--white);text-decoration:underline}
 <header class="top">
   <div class="wrap">
     <p class="wordmark" aria-label="MUSYA ONLINE COACH 剣道のオンライン個別指導"><b>MUSYA</b> ONLINE COACH</p>
-    <a class="btn sm" href="/moushikomi.html" target="_blank" rel="noopener">無料体験<span class="pc">を申し込む</span></a>
+    <div class="top-r"><a class="coach-link" href="coach.html">コーチ募集</a>
+    <a class="btn sm" href="/moushikomi.html" target="_blank" rel="noopener">無料体験<span class="pc">を申し込む</span></a></div>
   </div>
 </header>
 
@@ -397,6 +400,15 @@ footer a:hover{color:var(--white);text-decoration:underline}
     <p class="label">For Adults</p>
     <h2>大人の方へ</h2>
     <p style="margin-top:24px;color:var(--muted)"><span class="p">大人の剣士向けの</span><span class="p">コースを</span><span class="p">準備しています。</span><span class="p">ご希望の方は、</span><span class="p"><a href="https://lin.ee/pcWQ1v3i" target="_blank" rel="noopener">公式LINE</a>で</span><span class="p">お知らせください。</span><span class="p">始まるときに</span><span class="p">ご案内します。</span></p>
+  </div>
+</section>
+
+<section class="block alt" aria-label="コーチ募集">
+  <div class="wrap narrow">
+    <p class="label">For Coaches</p>
+    <h2>コーチ募集</h2>
+    <p style="margin-top:24px;color:var(--muted)"><span class="p">全国大会で入賞した経験を、</span><span class="p">次の剣士の力に。</span><span class="p">自宅などオンライン上で、</span><span class="p">剣士ひとりの専属コーチになりませんか。</span></p>
+    <p style="margin-top:20px"><a class="btn sm coach-btn" href="coach.html">コーチ募集を見る</a></p>
   </div>
 </section>
 
