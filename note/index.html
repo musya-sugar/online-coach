@@ -665,7 +665,8 @@ function formHTML(n){return `<form class="kai" data-n="${n}"><div class="kn">${n
 function stuKai(n,s){
   if(s&&s.state==="確定")return `<div class="kai fixed"><div class="kn">${n}回目 <span class="chip-s ok">決まり</span></div><div class="kd">${fmtDT(s.fixed)}〜</div>${meetBtn(s)}</div>`;
   if(s&&s.state==="候補")return `<div class="kai"><div class="kn">${n}回目 <span class="chip-s">コーチの返事待ち</span></div>
-    <ul class="cands">${s.cands.map(c=>`<li>${fmtDT(c)}</li>`).join("")}</ul><button type="button" class="link" data-redo="${n}">候補を出し直す</button></div>`;
+    <ul class="cands">${s.cands.map(c=>`<li>${fmtDT(c)}</li>`).join("")}</ul><button type="button" class="link" data-redo="${n}">候補を出し直す</button>
+    <button type="button" class="del" data-wd="${s.id}">候補を取り下げる</button></div>`;
   return formHTML(n);}
 /* --- 担当コーチの対応できる時間帯（メンバーシートの「対応時間」：申込画面・コーチ登録と同じ区分） --- */
 const CT_DAYS=["平日","土曜","日曜"],CT_BANDS=[["早朝","〜7時"],["朝","7〜9時"],["午前","9〜12時"],["午後","12〜17時"],["夕方","17〜19時"],["夜","19〜21時"],["深夜","21時〜"]];
@@ -676,7 +677,14 @@ function renderStu(r){$("t-lesson").hidden=!r.coach;if(!r.coach&&!$("lessonPanel
   $("lp-body").innerHTML=["1","2","3","4"].map(n=>stuKai(n,r.lessons[n])).join("");}
 function loadStu(){$("lp-body").innerHTML='<p class="note">読みこみ中…</p>';
   api("getLessons",TOKEN,ymOf(lMonth)).then(renderStu).catch(e=>{$("lp-body").innerHTML="";failed(e);});}
+// 候補の取り下げ（生徒・コーチ共通）：1回目は確認、もう一度押すと取り下げ
+function withdrawClick(w,after,who){
+  if(!w.classList.contains("armed")){w.classList.add("armed");w.textContent="本当に取り下げる";return;}
+  w.disabled=true;w.textContent="取り下げています…";
+  api("withdrawTimes",TOKEN,w.dataset.wd).then(r=>{after(r);toast("候補を取り下げました。"+who+"にメールで知らせます");})
+    .catch(err=>{w.disabled=false;w.classList.remove("armed");w.textContent="候補を取り下げる";failed(err);});}
 $("lp-body").addEventListener("click",e=>{
+  const wd=e.target.closest("[data-wd]");if(wd){withdrawClick(wd,renderStu,"コーチ");return;}
   const m=e.target.closest("[data-more]");
   if(m){const box=m.closest("form").querySelector(".cin"),k=box.children.length;
     if(k>=10){toast("候補は10こまでです");return;}
@@ -697,7 +705,8 @@ function coachKai(n,s){
   if(s.state==="確定")return `<div class="kai fixed"><div class="kn">${n}回目 <span class="chip-s ok">決まり</span></div><div class="kd">${fmtDT(s.fixed)}〜</div>${meetBtn(s)}
     <button type="button" class="del${armedCancel===s.id?" armed":""}" data-cancel="${s.id}">${armedCancel===s.id?"本当に取り消す":"取り消す"}</button></div>`;
   return `<div class="kai"><div class="kn">${n}回目 <span class="chip-s">候補が届いています</span></div><div class="cbtns">
-    ${s.cands.map((c,i)=>{const a=armedFix===s.id+":"+i;return `<button type="button" class="${a?"armed":""}" data-fix="${s.id}" data-i="${i}">${a?"もう一度押すと決定":fmtDT(c)}</button>`;}).join("")}</div></div>`;}
+    ${s.cands.map((c,i)=>{const a=armedFix===s.id+":"+i;return `<button type="button" class="${a?"armed":""}" data-fix="${s.id}" data-i="${i}">${a?"もう一度押すと決定":fmtDT(c)}</button>`;}).join("")}</div>
+    <button type="button" class="del" data-wd="${s.id}">候補を取り下げる</button></div>`;}
 let coachData=null;
 function renderCoach(r){coachData=r;
   $("clist").innerHTML=r.students.length?r.students.map(st=>`<li><div class="row"><div class="cname">${escH(st.name)}<span class="plan${/＋|上位/.test(st.plan||"")?" up":""}">${escH(st.plan||"")}</span>${ME.role==="運営"&&st.coach?`<span class="sub">（${escH(st.coach)}）</span>`:""}</div>
@@ -708,6 +717,7 @@ function loadCoach(){$("clist").innerHTML='<p class="note">読みこみ中…</p
 $("clist").addEventListener("click",e=>{
   const f=e.target.closest("[data-fix]"), c=e.target.closest("[data-cancel]"), nb=e.target.closest("[data-note]");
   if(nb){openNote(nb.dataset.note,nb.dataset.name);return;}
+  const wd=e.target.closest("[data-wd]");if(wd){withdrawClick(wd,renderCoach,"生徒");return;}
   if(f){const k=f.dataset.fix+":"+f.dataset.i;
     if(armedFix!==k){armedFix=k;renderCoach(coachData);return;}
     armedFix=null;f.disabled=true;f.textContent="カレンダーに入れています…";
