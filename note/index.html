@@ -667,13 +667,19 @@ function stuKai(n,s){
   if(s&&s.state==="候補")return `<div class="kai"><div class="kn">${n}回目 <span class="chip-s">コーチの返事待ち</span></div>
     <ul class="cands">${s.cands.map(c=>`<li>${fmtDT(c)}</li>`).join("")}</ul><button type="button" class="link" data-redo="${n}">候補を出し直す</button>
     <button type="button" class="del" data-wd="${s.id}">候補を取り下げる</button></div>`;
+  if(s&&s.state==="コーチ候補")return `<div class="kai"><div class="kn">${n}回目 <span class="chip-s">選んでください</span></div>
+    <p class="note">コーチから候補が届きました。受けられる日時を1つ押してください</p><div class="cbtns">
+    ${s.cands.map((c,i)=>{const a=armedPick===s.id+":"+i;return `<button type="button" class="${a?"armed":""}" data-pick="${s.id}" data-i="${i}">${a?"もう一度押すと決定":fmtDT(c)}</button>`;}).join("")}</div>
+    <button type="button" class="link" data-redo="${n}">合う日がない（候補を出し直す）</button>
+    <button type="button" class="del" data-wd="${s.id}">候補を取り下げる</button></div>`;
   return formHTML(n);}
+let armedPick=null,stuData=null;
 /* --- 担当コーチの対応できる時間帯（メンバーシートの「対応時間」：申込画面・コーチ登録と同じ区分） --- */
 const CT_DAYS=["平日","土曜","日曜"],CT_BANDS=[["早朝","〜7時"],["朝","7〜9時"],["午前","9〜12時"],["午後","12〜17時"],["夕方","17〜19時"],["夜","19〜21時"],["深夜","21時〜"]];
 function renderCTimes(t){const box=$("lp-ctimes"),set=new Set(String(t||"").split(/[・,、\n]/).map(x=>x.trim()).filter(Boolean));
   const has=CT_DAYS.some(d=>CT_BANDS.some(([n,h])=>set.has(`${d} ${n}${h}`)));box.hidden=!has;if(!has){box.innerHTML="";return;}
   box.innerHTML=`<p>コーチの対応できる時間帯<span class="nb">（○の中から候補を出すと、早く決まります）</span></p><table><thead><tr><th></th>${CT_DAYS.map(d=>`<th>${d}</th>`).join("")}</tr></thead><tbody>${CT_BANDS.map(([n,h])=>`<tr><th>${n} ${h}</th>${CT_DAYS.map(d=>set.has(`${d} ${n}${h}`)?'<td class="ok">○</td>':'<td></td>').join("")}</tr>`).join("")}</tbody></table>`;}
-function renderStu(r){$("t-lesson").hidden=!r.coach;if(!r.coach&&!$("lessonPanel").hidden)tab("suburi");$("lp-chat").hidden=!chatOk(r.chat);if(chatOk(r.chat))$("lp-chat").href=r.chat;$("lp-coach").textContent=r.coach?`コーチ：${r.coach}`:"";renderCTimes(r.coachTimes);
+function renderStu(r){stuData=r;$("t-lesson").hidden=!r.coach;if(!r.coach&&!$("lessonPanel").hidden)tab("suburi");$("lp-chat").hidden=!chatOk(r.chat);if(chatOk(r.chat))$("lp-chat").href=r.chat;$("lp-coach").textContent=r.coach?`コーチ：${r.coach}`:"";renderCTimes(r.coachTimes);
   $("lp-body").innerHTML=["1","2","3","4"].map(n=>stuKai(n,r.lessons[n])).join("");}
 function loadStu(){$("lp-body").innerHTML='<p class="note">読みこみ中…</p>';
   api("getLessons",TOKEN,ymOf(lMonth)).then(renderStu).catch(e=>{$("lp-body").innerHTML="";failed(e);});}
@@ -685,6 +691,12 @@ function withdrawClick(w,after,who){
     .catch(err=>{w.disabled=false;w.classList.remove("armed");w.textContent="候補を取り下げる";failed(err);});}
 $("lp-body").addEventListener("click",e=>{
   const wd=e.target.closest("[data-wd]");if(wd){withdrawClick(wd,renderStu,"コーチ");return;}
+  const pk=e.target.closest("[data-pick]");
+  if(pk){const k=pk.dataset.pick+":"+pk.dataset.i;
+    if(armedPick!==k){armedPick=k;renderStu(stuData);return;}
+    armedPick=null;pk.disabled=true;pk.textContent="カレンダーに入れています…";
+    api("confirmTime",TOKEN,pk.dataset.pick,+pk.dataset.i).then(r=>{renderStu(r);toast("決まりました。コーチにメールで知らせます");})
+      .catch(err=>{renderStu(stuData);failed(err);});return;}
   const m=e.target.closest("[data-more]");
   if(m){const box=m.closest("form").querySelector(".cin"),k=box.children.length;
     if(k>=10){toast("候補は10こまでです");return;}
@@ -700,13 +712,32 @@ $("lp-body").addEventListener("submit",e=>{e.preventDefault();const f=e.target,n
     .catch(err=>{btn.disabled=false;btn.textContent="候補を送る";failed(err);});});
 
 /* --- コーチ：日程 --- */
+document.addEventListener("submit",e=>{const f=e.target;if(!f.matches||!f.matches("#clist form[data-cpf]"))return;e.preventDefault();
+  const cands=[...f.querySelectorAll("input")].map(i=>i.value).filter(Boolean);
+  if(!cands.length){toast("日時を1つ以上入れてください");return;}
+  const btn=f.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="送っています…";
+  api("coachProposeTimes",TOKEN,f.dataset.cpf,cands).then(r=>{renderCoach(r);toast("候補を送りました。生徒にメールで知らせます");})
+    .catch(err=>{btn.disabled=false;btn.textContent="生徒に候補を送る";failed(err);});});
 function coachKai(n,s){
   if(!s)return `<div class="kai"><div class="kn">${n}回目 <span class="chip-s none">候補まだ</span></div></div>`;
+  if(s.state==="コーチ候補")return coachWait(n,s);
   if(s.state==="確定")return `<div class="kai fixed"><div class="kn">${n}回目 <span class="chip-s ok">決まり</span></div><div class="kd">${fmtDT(s.fixed)}〜</div>${meetBtn(s)}
     <button type="button" class="del${armedCancel===s.id?" armed":""}" data-cancel="${s.id}">${armedCancel===s.id?"本当に取り消す":"取り消す"}</button></div>`;
   return `<div class="kai"><div class="kn">${n}回目 <span class="chip-s">候補が届いています</span></div><div class="cbtns">
     ${s.cands.map((c,i)=>{const a=armedFix===s.id+":"+i;return `<button type="button" class="${a?"armed":""}" data-fix="${s.id}" data-i="${i}">${a?"もう一度押すと決定":fmtDT(c)}</button>`;}).join("")}</div>
+    <button type="button" class="link" data-cp="${s.id}" data-n="${n}">合う日がない（こちらから候補を出す）</button>
     <button type="button" class="del" data-wd="${s.id}">候補を取り下げる</button></div>`;}
+function coachWait(n,s){return `<div class="kai"><div class="kn">${n}回目 <span class="chip-s">生徒の返事待ち</span></div>
+    <p class="note">こちらから出した候補です。生徒が選ぶと決まります</p>
+    <ul class="cands">${s.cands.map(c=>`<li>${fmtDT(c)}</li>`).join("")}</ul>
+    <button type="button" class="link" data-cp="${s.id}" data-n="${n}">候補を出し直す</button>
+    <button type="button" class="del" data-wd="${s.id}">候補を取り下げる</button></div>`;}
+function cpFormHTML(id,n){return `<form class="kai" data-cpf="${id}"><div class="kn">${n}回目 <span class="chip-s none">こちらから候補</span></div>
+  <p class="note">指導できる日時をできるだけ多く（10こまで・60分）。生徒が1つ選ぶと決まります</p>
+  <div class="cin">${[1,2,3].map(i=>inputHTML(n,i)).join("")}</div>
+  <button type="button" class="link" data-more="${n}">＋ 候補を足す</button>
+  <button class="big" type="submit">生徒に候補を送る</button>
+  <button type="button" class="link" data-cpx="1">やめる</button></form>`;}
 let coachData=null;
 function renderCoach(r){coachData=r;
   $("clist").innerHTML=r.students.length?r.students.map(st=>`<li><div class="row"><div class="cname">${escH(st.name)}<span class="plan${/＋|上位/.test(st.plan||"")?" up":""}">${escH(st.plan||"")}</span>${ME.role==="運営"&&st.coach?`<span class="sub">（${escH(st.coach)}）</span>`:""}</div>
@@ -718,6 +749,13 @@ $("clist").addEventListener("click",e=>{
   const f=e.target.closest("[data-fix]"), c=e.target.closest("[data-cancel]"), nb=e.target.closest("[data-note]");
   if(nb){openNote(nb.dataset.note,nb.dataset.name);return;}
   const wd=e.target.closest("[data-wd]");if(wd){withdrawClick(wd,renderCoach,"生徒");return;}
+  const cp=e.target.closest("[data-cp]");if(cp){cp.closest(".kai").outerHTML=cpFormHTML(cp.dataset.cp,cp.dataset.n);return;}
+  if(e.target.closest("[data-cpx]")){renderCoach(coachData);return;}
+  const m=e.target.closest("[data-more]");
+  if(m){const box=m.closest("form").querySelector(".cin"),k=box.children.length;
+    if(k>=10){toast("候補は10こまでです");return;}
+    box.insertAdjacentHTML("beforeend",inputHTML(m.dataset.more,k+1));box.lastElementChild.focus();
+    if(k+1>=10)m.hidden=true;return;}
   if(f){const k=f.dataset.fix+":"+f.dataset.i;
     if(armedFix!==k){armedFix=k;renderCoach(coachData);return;}
     armedFix=null;f.disabled=true;f.textContent="カレンダーに入れています…";
