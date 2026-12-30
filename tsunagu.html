@@ -65,7 +65,7 @@ function render() {
     h += '<div class="card"><div class="name">' + esc(t.student) + 'さん<span class="tag">' + (t.day > 0 ? esc(Math.min(t.day, 14)) + '日目／14日' : '1回目の指導前') + '</span></div>'
       + '<div class="sub">担当：' + esc(t.coach) + '　' + esc(t.gender) + '・' + esc(t.grade) + '</div></div>';
   });
-  h += '<p class="empty">12日目に続けるかの案内が自動で届きます。続けなければ15日目に自動で終わります。</p>';
+  h += '<p class="empty">12日目と14日目に、本契約の案内が自動で届きます。お申し込みも回答もなければ、14日目の案内の4日後の昼間に自動で終わります。</p>';
   document.getElementById('app').innerHTML = h;
 }
 function go(i) {
